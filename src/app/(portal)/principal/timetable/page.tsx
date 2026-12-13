@@ -81,12 +81,33 @@ export default async function TimetablePage({
         <ul className="mt-3 divide-y divide-border">
           {entries?.length ? (
             entries.map((e) => (
-              <li key={e.id} className="py-2 text-sm text-foreground">
-                <span className="font-medium">{dayLabel(e.day_of_week)}</span>{" "}
-                {e.start_time}–{e.end_time} — {e.classes?.name} /{" "}
-                {e.subjects?.name}{" "}
-                <span className="text-muted-foreground">
-                  ({e.staff_assignments?.profiles?.full_name})
+              <li
+                key={e.id}
+                className="flex items-center justify-between py-2 text-sm text-foreground"
+              >
+                <span>
+                  <span className="font-medium">
+                    {dayLabel(e.day_of_week)}
+                  </span>{" "}
+                  {e.start_time}–{e.end_time} — {e.classes?.name} /{" "}
+                  {e.subjects?.name}{" "}
+                  <span className="text-muted-foreground">
+                    ({e.staff_assignments?.profiles?.full_name})
+                  </span>
+                </span>
+                <span className="flex items-center gap-3">
+                  <a
+                    href={`/principal/timetable/${e.id}/edit`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Edit
+                  </a>
+                  <a
+                    href={`/principal/timetable/${e.id}/delete`}
+                    className="text-destructive hover:underline"
+                  >
+                    Delete
+                  </a>
                 </span>
               </li>
             ))

@@ -58,13 +58,30 @@ export default async function SubjectsPage({
         <ul className="mt-3 divide-y divide-border">
           {subjects?.length ? (
             subjects.map((s) => (
-              <li key={s.id} className="flex justify-between py-2 text-sm">
+              <li
+                key={s.id}
+                className="flex items-center justify-between py-2 text-sm"
+              >
                 <span className="text-foreground">
                   {s.name}
                   {s.code ? ` (${s.code})` : ""}
                 </span>
-                <span className="text-muted-foreground">
-                  {s.is_core ? "Core" : "Elective"}
+                <span className="flex items-center gap-3">
+                  <span className="text-muted-foreground">
+                    {s.is_core ? "Core" : "Elective"}
+                  </span>
+                  <a
+                    href={`/principal/subjects/${s.id}/edit`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Edit
+                  </a>
+                  <a
+                    href={`/principal/subjects/${s.id}/delete`}
+                    className="text-destructive hover:underline"
+                  >
+                    Delete
+                  </a>
                 </span>
               </li>
             ))

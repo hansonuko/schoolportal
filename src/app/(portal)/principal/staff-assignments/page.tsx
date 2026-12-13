@@ -89,11 +89,30 @@ export default async function StaffAssignmentsPage({
         <ul className="mt-3 divide-y divide-border">
           {assignments?.length ? (
             assignments.map((a) => (
-              <li key={a.id} className="py-2 text-sm text-foreground">
-                {a.profiles?.full_name} — {a.classes?.name} /{" "}
-                {a.subjects?.name}{" "}
-                <span className="text-muted-foreground">
-                  ({a.academic_sessions?.name})
+              <li
+                key={a.id}
+                className="flex items-center justify-between py-2 text-sm text-foreground"
+              >
+                <span>
+                  {a.profiles?.full_name} — {a.classes?.name} /{" "}
+                  {a.subjects?.name}{" "}
+                  <span className="text-muted-foreground">
+                    ({a.academic_sessions?.name})
+                  </span>
+                </span>
+                <span className="flex items-center gap-3">
+                  <a
+                    href={`/principal/staff-assignments/${a.id}/edit`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Edit
+                  </a>
+                  <a
+                    href={`/principal/staff-assignments/${a.id}/delete`}
+                    className="text-destructive hover:underline"
+                  >
+                    Delete
+                  </a>
                 </span>
               </li>
             ))

@@ -17,6 +17,310 @@ export type Database = {
   }
   public: {
     Tables: {
+      academic_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          is_current: boolean
+          name: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_current?: boolean
+          name: string
+          school_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_current?: boolean
+          name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academic_sessions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affective_psychomotor_ratings: {
+        Row: {
+          created_at: string
+          division_id: string
+          id: string
+          rating: Database["public"]["Enums"]["descriptor_rating"]
+          recorded_by: string | null
+          school_id: string
+          student_class_enrollment_id: string
+          term_id: string
+          trait_category: Database["public"]["Enums"]["trait_category"]
+          trait_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          division_id: string
+          id?: string
+          rating: Database["public"]["Enums"]["descriptor_rating"]
+          recorded_by?: string | null
+          school_id: string
+          student_class_enrollment_id: string
+          term_id: string
+          trait_category: Database["public"]["Enums"]["trait_category"]
+          trait_name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          division_id?: string
+          id?: string
+          rating?: Database["public"]["Enums"]["descriptor_rating"]
+          recorded_by?: string | null
+          school_id?: string
+          student_class_enrollment_id?: string
+          term_id?: string
+          trait_category?: Database["public"]["Enums"]["trait_category"]
+          trait_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affective_psychomotor_ratings_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affective_psychomotor_ratings_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affective_psychomotor_ratings_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affective_psychomotor_ratings_student_class_enrollment_id_fkey"
+            columns: ["student_class_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affective_psychomotor_ratings_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assessment_scores: {
+        Row: {
+          ca1: number | null
+          ca2: number | null
+          created_at: string
+          division_id: string
+          exam: number | null
+          id: string
+          recorded_by: string | null
+          school_id: string
+          student_class_enrollment_id: string
+          subject_id: string
+          term_id: string
+          total: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ca1?: number | null
+          ca2?: number | null
+          created_at?: string
+          division_id: string
+          exam?: number | null
+          id?: string
+          recorded_by?: string | null
+          school_id: string
+          student_class_enrollment_id: string
+          subject_id: string
+          term_id: string
+          total?: never
+          updated_at?: string
+        }
+        Update: {
+          ca1?: number | null
+          ca2?: number | null
+          created_at?: string
+          division_id?: string
+          exam?: number | null
+          id?: string
+          recorded_by?: string | null
+          school_id?: string
+          student_class_enrollment_id?: string
+          subject_id?: string
+          term_id?: string
+          total?: never
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessment_scores_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_scores_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_scores_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_scores_student_class_enrollment_id_fkey"
+            columns: ["student_class_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_scores_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assessment_scores_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_subjects: {
+        Row: {
+          class_id: string
+          created_at: string
+          division_id: string
+          id: string
+          school_id: string
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          division_id: string
+          id?: string
+          school_id: string
+          subject_id: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          division_id?: string
+          id?: string
+          school_id?: string
+          subject_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_subjects_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_subjects_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_subjects_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_subjects_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      classes: {
+        Row: {
+          class_level: number
+          created_at: string
+          division_id: string
+          id: string
+          name: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_level: number
+          created_at?: string
+          division_id: string
+          id?: string
+          name: string
+          school_id: string
+        }
+        Update: {
+          class_level?: number
+          created_at?: string
+          division_id?: string
+          id?: string
+          name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "classes_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classes_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       divisions: {
         Row: {
           created_at: string
@@ -43,6 +347,55 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "divisions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grading_bands: {
+        Row: {
+          created_at: string
+          division_id: string
+          grade_label: string
+          id: string
+          max_score: number
+          min_score: number
+          remark: string | null
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          division_id: string
+          grade_label: string
+          id?: string
+          max_score: number
+          min_score: number
+          remark?: string | null
+          school_id: string
+        }
+        Update: {
+          created_at?: string
+          division_id?: string
+          grade_label?: string
+          id?: string
+          max_score?: number
+          min_score?: number
+          remark?: string | null
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grading_bands_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grading_bands_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
@@ -141,6 +494,314 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_assignments: {
+        Row: {
+          academic_session_id: string
+          class_id: string
+          created_at: string
+          division_id: string
+          id: string
+          profile_id: string
+          school_id: string
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_session_id: string
+          class_id: string
+          created_at?: string
+          division_id: string
+          id?: string
+          profile_id: string
+          school_id: string
+          subject_id: string
+        }
+        Update: {
+          academic_session_id?: string
+          class_id?: string
+          created_at?: string
+          division_id?: string
+          id?: string
+          profile_id?: string
+          school_id?: string
+          subject_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_assignments_academic_session_id_fkey"
+            columns: ["academic_session_id"]
+            isOneToOne: false
+            referencedRelation: "academic_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_assignments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_assignments_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_assignments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_assignments_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_assignments_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      student_class_enrollments: {
+        Row: {
+          academic_session_id: string
+          class_id: string
+          created_at: string
+          division_id: string
+          id: string
+          profile_id: string
+          school_id: string
+          stream: Database["public"]["Enums"]["sss_stream"] | null
+        }
+        ComputedFields: never
+        Insert: {
+          academic_session_id: string
+          class_id: string
+          created_at?: string
+          division_id: string
+          id?: string
+          profile_id: string
+          school_id: string
+          stream?: Database["public"]["Enums"]["sss_stream"] | null
+        }
+        Update: {
+          academic_session_id?: string
+          class_id?: string
+          created_at?: string
+          division_id?: string
+          id?: string
+          profile_id?: string
+          school_id?: string
+          stream?: Database["public"]["Enums"]["sss_stream"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_class_enrollments_academic_session_id_fkey"
+            columns: ["academic_session_id"]
+            isOneToOne: false
+            referencedRelation: "academic_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_class_enrollments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_class_enrollments_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_class_enrollments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_class_enrollments_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subjects: {
+        Row: {
+          code: string | null
+          created_at: string
+          division_id: string
+          id: string
+          is_core: boolean
+          name: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string | null
+          created_at?: string
+          division_id: string
+          id?: string
+          is_core?: boolean
+          name: string
+          school_id: string
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          division_id?: string
+          id?: string
+          is_core?: boolean
+          name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subjects_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subjects_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      terms: {
+        Row: {
+          academic_session_id: string
+          created_at: string
+          end_date: string | null
+          id: string
+          is_current: boolean
+          start_date: string | null
+          term_name: Database["public"]["Enums"]["term_name"]
+        }
+        ComputedFields: never
+        Insert: {
+          academic_session_id: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          start_date?: string | null
+          term_name: Database["public"]["Enums"]["term_name"]
+        }
+        Update: {
+          academic_session_id?: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          start_date?: string | null
+          term_name?: Database["public"]["Enums"]["term_name"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "terms_academic_session_id_fkey"
+            columns: ["academic_session_id"]
+            isOneToOne: false
+            referencedRelation: "academic_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timetables: {
+        Row: {
+          class_id: string
+          created_at: string
+          day_of_week: number
+          division_id: string
+          end_time: string
+          id: string
+          school_id: string
+          staff_assignment_id: string
+          start_time: string
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          day_of_week: number
+          division_id: string
+          end_time: string
+          id?: string
+          school_id: string
+          staff_assignment_id: string
+          start_time: string
+          subject_id: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          day_of_week?: number
+          division_id?: string
+          end_time?: string
+          id?: string
+          school_id?: string
+          staff_assignment_id?: string
+          start_time?: string
+          subject_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetables_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetables_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetables_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetables_staff_assignment_id_fkey"
+            columns: ["staff_assignment_id"]
+            isOneToOne: false
+            referencedRelation: "staff_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetables_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -191,7 +852,22 @@ export type Database = {
         Args: { target_division_id: string }
         Returns: boolean
       }
+      is_assigned_teacher: {
+        Args: { target_class_id: string; target_subject_id: string }
+        Returns: boolean
+      }
+      is_role_in_division: {
+        Args: {
+          target_division_id: string
+          target_role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: boolean
+      }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      owns_student_enrollment: {
+        Args: { target_enrollment_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role:
@@ -201,8 +877,12 @@ export type Database = {
         | "bursar"
         | "parent"
         | "student"
+      descriptor_rating: "excellent" | "good" | "fair" | "poor"
       division_type: "nursery_primary" | "secondary"
       operating_mode: "nursery_primary" | "secondary" | "dual"
+      sss_stream: "science" | "art" | "commercial"
+      term_name: "first" | "second" | "third"
+      trait_category: "affective" | "psychomotor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -338,8 +1018,12 @@ export const Constants = {
         "parent",
         "student",
       ],
+      descriptor_rating: ["excellent", "good", "fair", "poor"],
       division_type: ["nursery_primary", "secondary"],
       operating_mode: ["nursery_primary", "secondary", "dual"],
+      sss_stream: ["science", "art", "commercial"],
+      term_name: ["first", "second", "third"],
+      trait_category: ["affective", "psychomotor"],
     },
   },
 } as const

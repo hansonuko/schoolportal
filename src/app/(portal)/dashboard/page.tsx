@@ -1,0 +1,54 @@
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { createClient } from "@/lib/supabase/server";
+import { DivisionSwitcher } from "./division-switcher";
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) return null; // (portal) layout already redirects to /login
+
+  const supabase = await createClient();
+  const { data: divisions } = await supabase
+    .from("divisions")
+    .select("id, name, division_type");
+
+  const { division: requestedDivisionId } = await searchParams;
+
+  const staffDivisionId =
+    user.roles.find((r) => r.divisionId)?.divisionId ?? undefined;
+  const activeDivisionId = user.isSuperAdmin
+    ? (requestedDivisionId ?? divisions?.[0]?.id)
+    : staffDivisionId;
+
+  const activeDivision = divisions?.find((d) => d.id === activeDivisionId);
+
+  return (
+    <main className="mx-auto max-w-2xl space-y-6 p-8">
+      <div>
+        <h1 className="font-display text-3xl tracking-tight text-foreground">
+          Welcome, {user.fullName}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Roles: {user.roles.map((r) => r.role).join(", ") || "none assigned"}
+        </p>
+      </div>
+
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
+        <span className="text-sm text-muted-foreground">Viewing division:</span>
+        {user.isSuperAdmin ? (
+          <DivisionSwitcher
+            divisions={divisions ?? []}
+            activeDivisionId={activeDivisionId}
+          />
+        ) : (
+          <span className="text-sm font-medium text-brand-primary">
+            {activeDivision?.name ?? "No division assigned"}
+          </span>
+        )}
+      </div>
+    </main>
+  );
+}

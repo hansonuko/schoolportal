@@ -68,6 +68,12 @@ export default async function ClassesPage({
                     Level {c.class_level}
                   </span>
                   <a
+                    href={`/principal/classes/${c.id}/subjects`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Subjects
+                  </a>
+                  <a
                     href={`/principal/classes/${c.id}/edit`}
                     className="text-brand-primary hover:underline"
                   >

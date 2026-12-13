@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { resolveActiveDivisionId } from "@/lib/portal/active-division";
 import { createClient } from "@/lib/supabase/server";
-import { DivisionSwitcher } from "./division-switcher";
+import { DivisionSwitcher } from "@/components/portal/division-switcher";
 
 export default async function DashboardPage({
   searchParams,
@@ -17,13 +18,15 @@ export default async function DashboardPage({
 
   const { division: requestedDivisionId } = await searchParams;
 
-  const staffDivisionId =
-    user.roles.find((r) => r.divisionId)?.divisionId ?? undefined;
-  const activeDivisionId = user.isSuperAdmin
-    ? (requestedDivisionId ?? divisions?.[0]?.id)
-    : staffDivisionId;
+  const activeDivisionId = resolveActiveDivisionId(
+    user,
+    divisions ?? [],
+    requestedDivisionId,
+  );
 
   const activeDivision = divisions?.find((d) => d.id === activeDivisionId);
+  const canManageAcademics =
+    user.isSuperAdmin || user.roles.some((r) => r.role === "principal");
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
@@ -49,6 +52,15 @@ export default async function DashboardPage({
           </span>
         )}
       </div>
+
+      {canManageAcademics && (
+        <a
+          href="/principal"
+          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+        >
+          Manage academics (classes, subjects, staff, timetable) →
+        </a>
+      )}
     </main>
   );
 }

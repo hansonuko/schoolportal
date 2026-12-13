@@ -58,10 +58,27 @@ export default async function ClassesPage({
         <ul className="mt-3 divide-y divide-border">
           {classes?.length ? (
             classes.map((c) => (
-              <li key={c.id} className="flex justify-between py-2 text-sm">
+              <li
+                key={c.id}
+                className="flex items-center justify-between py-2 text-sm"
+              >
                 <span className="text-foreground">{c.name}</span>
-                <span className="text-muted-foreground">
-                  Level {c.class_level}
+                <span className="flex items-center gap-3">
+                  <span className="text-muted-foreground">
+                    Level {c.class_level}
+                  </span>
+                  <a
+                    href={`/principal/classes/${c.id}/edit`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Edit
+                  </a>
+                  <a
+                    href={`/principal/classes/${c.id}/delete`}
+                    className="text-destructive hover:underline"
+                  >
+                    Delete
+                  </a>
                 </span>
               </li>
             ))

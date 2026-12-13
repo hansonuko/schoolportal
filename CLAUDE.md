@@ -1,6 +1,6 @@
 # CLAUDE.md — frontend/
 
-Next.js (App Router) + TypeScript + Tailwind + Shadcn UI + Framer Motion, deployed to Cloudflare Workers via `@opennextjs/cloudflare`. Read root `CLAUDE.md` and `BLUEPRINT.md` first — this file only covers frontend-specific rules.
+Next.js (App Router) + TypeScript + Tailwind + Shadcn UI + Framer Motion, deployed to Cloudflare Workers via `@opennextjs/cloudflare`. Read root `CLAUDE.md` and `../DOCS.md` first — this file only covers frontend-specific rules.
 
 ## Hard Constraints
 
@@ -17,7 +17,8 @@ Next.js (App Router) + TypeScript + Tailwind + Shadcn UI + Framer Motion, deploy
 
 ## Design System
 
-- "Future-luxury": glassmorphism, refined typography, generous whitespace, dark/light mode as a fixed design language across all client installs — clients customize color tokens/logo/fonts via `branding.config.ts`, not the interaction design itself.
+- `src/styles/design-tokens.css` is the fixed future-luxury visual language (typography scale, spacing, radius, glassmorphism, elevation, motion) shared by every install — import it once globally, never fork it per client.
+- "Future-luxury": glassmorphism, refined typography, generous whitespace, dark/light mode as a fixed design language across all client installs — clients customize color tokens/logo/fonts via `branding.config.ts` (which overrides only the `--brand-*` variables in `design-tokens.css`), not the interaction design itself.
 - Framer Motion for layout animation, staggered reveals, tactile button states — favor transform/opacity-driven animation (GPU-cheap) over JS-heavy effects, given the 3G/4G performance target.
 - Shadcn UI components as the base primitive layer; customize via Tailwind tokens, not by forking component internals per client.
 

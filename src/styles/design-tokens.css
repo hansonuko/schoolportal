@@ -4,7 +4,7 @@
  * These tokens are shared across every client install. Per-client branding
  * (branding.config.ts) overrides the --brand-* tokens only — it must never
  * touch typography scale, motion, radius, or glass tokens, which define the
- * product's identity across installs. See DOCS.md (Blueprint) §4.
+ * product's identity across installs. See docs/BLUEPRINT.md §4.
  */
 
 :root {

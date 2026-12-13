@@ -1,6 +1,6 @@
 # CLAUDE.md — frontend/
 
-Next.js (App Router) + TypeScript + Tailwind + Shadcn UI + Framer Motion, deployed to Cloudflare Workers via `@opennextjs/cloudflare`. Read root `CLAUDE.md` and `../DOCS.md` first — this file only covers frontend-specific rules.
+Next.js (App Router) + TypeScript + Tailwind + Shadcn UI + Framer Motion, deployed to Cloudflare Workers via `@opennextjs/cloudflare`. Read root `CLAUDE.md` and `../docs/BLUEPRINT.md` first — this file only covers frontend-specific rules.
 
 ## Hard Constraints
 

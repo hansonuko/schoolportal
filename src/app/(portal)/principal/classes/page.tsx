@@ -74,6 +74,12 @@ export default async function ClassesPage({
                     Subjects
                   </a>
                   <a
+                    href={`/principal/classes/${c.id}/students`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Students
+                  </a>
+                  <a
                     href={`/principal/classes/${c.id}/edit`}
                     className="text-brand-primary hover:underline"
                   >

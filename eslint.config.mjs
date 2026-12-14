@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare build output (gitignored, vendored/bundled code) — not ignored
+    // by eslint-config-next's defaults, so it got linted as if it were ours.
+    ".open-next/**",
   ]),
 ]);
 

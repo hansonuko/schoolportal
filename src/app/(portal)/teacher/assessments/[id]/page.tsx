@@ -135,6 +135,7 @@ export default async function AssessmentEntryPage({
                 <th className="pb-2">CA1</th>
                 <th className="pb-2">CA2</th>
                 <th className="pb-2">Exam</th>
+                <th className="pb-2"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -158,6 +159,14 @@ export default async function AssessmentEntryPage({
                         />
                       </td>
                     ))}
+                    <td className="py-2 pl-2">
+                      <a
+                        href={`/report-card/${r.id}?term=${activeTermId}`}
+                        className="text-brand-primary hover:underline"
+                      >
+                        Report card
+                      </a>
+                    </td>
                   </tr>
                 );
               })}

@@ -82,12 +82,23 @@ export default async function ClassStudentsPage({
         <ul className="mt-3 divide-y divide-border">
           {roster?.length ? (
             roster.map((r) => (
-              <li key={r.id} className="py-2 text-sm text-foreground">
-                {r.profiles?.full_name}{" "}
-                <span className="text-muted-foreground">
-                  ({r.academic_sessions?.name}
-                  {r.stream ? `, ${r.stream}` : ""})
+              <li
+                key={r.id}
+                className="flex items-center justify-between py-2 text-sm text-foreground"
+              >
+                <span>
+                  {r.profiles?.full_name}{" "}
+                  <span className="text-muted-foreground">
+                    ({r.academic_sessions?.name}
+                    {r.stream ? `, ${r.stream}` : ""})
+                  </span>
                 </span>
+                <a
+                  href={`/report-card/${r.id}`}
+                  className="text-brand-primary hover:underline"
+                >
+                  Report card
+                </a>
               </li>
             ))
           ) : (

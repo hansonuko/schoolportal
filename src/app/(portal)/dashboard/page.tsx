@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { resolveActiveDivisionId } from "@/lib/portal/active-division";
 import { createClient } from "@/lib/supabase/server";
@@ -28,6 +29,7 @@ export default async function DashboardPage({
   const canManageAcademics =
     user.isSuperAdmin || user.roles.some((r) => r.role === "principal");
   const isTeacher = user.roles.some((r) => r.role === "teacher");
+  const isStudent = user.roles.some((r) => r.role === "student");
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
@@ -79,6 +81,15 @@ export default async function DashboardPage({
         >
           Primary 6 → JSS1 promotion →
         </a>
+      )}
+
+      {isStudent && (
+        <Link
+          href="/report-card"
+          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+        >
+          My report cards →
+        </Link>
       )}
     </main>
   );

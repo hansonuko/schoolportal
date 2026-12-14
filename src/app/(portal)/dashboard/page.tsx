@@ -27,6 +27,7 @@ export default async function DashboardPage({
   const activeDivision = divisions?.find((d) => d.id === activeDivisionId);
   const canManageAcademics =
     user.isSuperAdmin || user.roles.some((r) => r.role === "principal");
+  const isTeacher = user.roles.some((r) => r.role === "teacher");
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
@@ -59,6 +60,15 @@ export default async function DashboardPage({
           className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
         >
           Manage academics (classes, subjects, staff, timetable) →
+        </a>
+      )}
+
+      {isTeacher && (
+        <a
+          href="/teacher"
+          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+        >
+          Enter assessments and ratings →
         </a>
       )}
     </main>

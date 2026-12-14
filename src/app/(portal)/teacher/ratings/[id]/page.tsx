@@ -1,0 +1,125 @@
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function RatingsRosterPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ term?: string }>;
+}) {
+  const { id } = await params;
+  const { term: requestedTermId } = await searchParams;
+
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  const supabase = await createClient();
+  const { data: assignment } = await supabase
+    .from("staff_assignments")
+    .select(
+      "id, class_id, academic_session_id, classes(name, divisions(division_type))",
+    )
+    .eq("id", id)
+    .eq("profile_id", user.id)
+    .single();
+
+  if (!assignment) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Assignment not found, or it isn&apos;t yours.
+      </p>
+    );
+  }
+
+  if (assignment.classes?.divisions?.division_type !== "nursery_primary") {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Affective/psychomotor ratings only apply to Nursery &amp; Primary
+        classes.
+      </p>
+    );
+  }
+
+  const { data: terms } = await supabase
+    .from("terms")
+    .select("id, term_name, is_current")
+    .eq("academic_session_id", assignment.academic_session_id)
+    .order("term_name");
+
+  const activeTermId =
+    requestedTermId ?? terms?.find((t) => t.is_current)?.id ?? terms?.[0]?.id;
+
+  const { data: roster } = await supabase
+    .from("student_class_enrollments")
+    .select("id, profiles(full_name)")
+    .eq("class_id", assignment.class_id)
+    .eq("academic_session_id", assignment.academic_session_id);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="font-display text-lg tracking-tight text-foreground">
+          {assignment.classes?.name} — affective/psychomotor ratings
+        </h2>
+        {terms?.length ? (
+          <nav className="mt-2 flex flex-wrap gap-3 text-sm">
+            {terms.map((t) => (
+              <a
+                key={t.id}
+                href={`/teacher/ratings/${id}?term=${t.id}`}
+                className={
+                  t.id === activeTermId
+                    ? "font-medium text-brand-primary"
+                    : "text-muted-foreground hover:text-brand-primary"
+                }
+              >
+                {t.term_name}
+                {t.is_current ? " (current)" : ""}
+              </a>
+            ))}
+          </nav>
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">
+            No terms set up for this academic session yet.
+          </p>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
+        <ul className="divide-y divide-border">
+          {roster?.length ? (
+            roster.map((r) => (
+              <li
+                key={r.id}
+                className="flex items-center justify-between py-2 text-sm text-foreground"
+              >
+                <span>{r.profiles?.full_name}</span>
+                {activeTermId && (
+                  <a
+                    href={`/teacher/ratings/${id}/${r.id}?term=${activeTermId}`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Rate
+                  </a>
+                )}
+              </li>
+            ))
+          ) : (
+            <li className="py-2 text-sm text-muted-foreground">
+              No students enrolled in this class for this academic session
+              yet.
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <a
+        href="/teacher"
+        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+      >
+        ← Back to my classes
+      </a>
+    </div>
+  );
+}

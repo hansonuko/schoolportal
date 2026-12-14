@@ -71,6 +71,15 @@ export default async function DashboardPage({
           Enter assessments and ratings →
         </a>
       )}
+
+      {user.isSuperAdmin && (
+        <a
+          href="/promotions"
+          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+        >
+          Primary 6 → JSS1 promotion →
+        </a>
+      )}
     </main>
   );
 }

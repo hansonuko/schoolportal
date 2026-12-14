@@ -436,6 +436,93 @@ export type Database = {
           },
         ]
       }
+      promotions: {
+        Row: {
+          created_at: string
+          from_academic_session_id: string
+          from_enrollment_id: string
+          id: string
+          profile_id: string
+          promoted_by: string
+          school_id: string
+          to_academic_session_id: string
+          to_enrollment_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_academic_session_id: string
+          from_enrollment_id: string
+          id?: string
+          profile_id: string
+          promoted_by: string
+          school_id: string
+          to_academic_session_id: string
+          to_enrollment_id: string
+        }
+        Update: {
+          created_at?: string
+          from_academic_session_id?: string
+          from_enrollment_id?: string
+          id?: string
+          profile_id?: string
+          promoted_by?: string
+          school_id?: string
+          to_academic_session_id?: string
+          to_enrollment_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotions_from_academic_session_id_fkey"
+            columns: ["from_academic_session_id"]
+            isOneToOne: false
+            referencedRelation: "academic_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotions_from_enrollment_id_fkey"
+            columns: ["from_enrollment_id"]
+            isOneToOne: true
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotions_promoted_by_fkey"
+            columns: ["promoted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotions_to_academic_session_id_fkey"
+            columns: ["to_academic_session_id"]
+            isOneToOne: false
+            referencedRelation: "academic_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotions_to_enrollment_id_fkey"
+            columns: ["to_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_feature_flags: {
         Row: {
           created_at: string

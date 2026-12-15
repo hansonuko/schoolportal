@@ -354,6 +354,81 @@ export type Database = {
           },
         ]
       }
+      email_notifications: {
+        Row: {
+          created_at: string
+          division_id: string
+          error: string | null
+          id: string
+          notification_type: Database["public"]["Enums"]["email_notification_type"]
+          recipient_email: string
+          resend_message_id: string | null
+          school_id: string
+          sent_by: string
+          status: Database["public"]["Enums"]["email_notification_status"]
+          student_class_enrollment_id: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          division_id: string
+          error?: string | null
+          id?: string
+          notification_type: Database["public"]["Enums"]["email_notification_type"]
+          recipient_email: string
+          resend_message_id?: string | null
+          school_id: string
+          sent_by: string
+          status: Database["public"]["Enums"]["email_notification_status"]
+          student_class_enrollment_id: string
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          division_id?: string
+          error?: string | null
+          id?: string
+          notification_type?: Database["public"]["Enums"]["email_notification_type"]
+          recipient_email?: string
+          resend_message_id?: string | null
+          school_id?: string
+          sent_by?: string
+          status?: Database["public"]["Enums"]["email_notification_status"]
+          student_class_enrollment_id?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_notifications_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_notifications_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_notifications_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_notifications_student_class_enrollment_id_fkey"
+            columns: ["student_class_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fee_overrides: {
         Row: {
           adjusted_total: number
@@ -1267,6 +1342,8 @@ export type Database = {
         | "student"
       descriptor_rating: "excellent" | "good" | "fair" | "poor"
       division_type: "nursery_primary" | "secondary"
+      email_notification_status: "sent" | "failed"
+      email_notification_type: "fee_reminder" | "result_release"
       operating_mode: "nursery_primary" | "secondary" | "dual"
       payment_status: "pending" | "success" | "failed"
       sss_stream: "science" | "art" | "commercial"
@@ -1409,6 +1486,8 @@ export const Constants = {
       ],
       descriptor_rating: ["excellent", "good", "fair", "poor"],
       division_type: ["nursery_primary", "secondary"],
+      email_notification_status: ["sent", "failed"],
+      email_notification_type: ["fee_reminder", "result_release"],
       operating_mode: ["nursery_primary", "secondary", "dual"],
       payment_status: ["pending", "success", "failed"],
       sss_stream: ["science", "art", "commercial"],

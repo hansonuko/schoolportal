@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { createEnrollment } from "./actions";
+import { createEnrollment, notifyResultRelease } from "./actions";
 
 const STREAMS = [
   { value: "", label: "— none —" },
@@ -13,10 +13,10 @@ export default async function ClassStudentsPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; sent?: string }>;
 }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, sent } = await searchParams;
 
   const supabase = await createClient();
   const { data: klass } = await supabase
@@ -75,6 +75,12 @@ export default async function ClassStudentsPage({
         </p>
       )}
 
+      {sent === "result_release" && (
+        <p className="rounded-md border border-brand-primary bg-brand-primary/10 px-3 py-2 text-sm text-brand-primary">
+          Result-release email sent.
+        </p>
+      )}
+
       <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
         <h2 className="font-display text-lg tracking-tight text-foreground">
           Students in {klass.name}
@@ -100,6 +106,16 @@ export default async function ClassStudentsPage({
                   >
                     Report card
                   </a>
+                  <form action={notifyResultRelease} className="inline">
+                    <input type="hidden" name="enrollmentId" value={r.id} />
+                    <input type="hidden" name="classId" value={id} />
+                    <button
+                      type="submit"
+                      className="text-muted-foreground hover:text-brand-primary hover:underline"
+                    >
+                      Notify result released
+                    </button>
+                  </form>
                   <a
                     href={`/principal/classes/${id}/students/${r.id}/edit`}
                     className="text-muted-foreground hover:text-brand-primary hover:underline"

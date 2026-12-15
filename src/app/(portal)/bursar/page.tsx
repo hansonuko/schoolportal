@@ -25,10 +25,15 @@ export default async function BursarDashboardPage({
     requestedDivisionId,
   );
 
+  // Scoped through the current session, not just terms.is_current alone —
+  // a term can be left marked current from a now-superseded session (seen
+  // live: a prior session's demo-data fixup left two terms both
+  // is_current=true), and `.maybeSingle()` errors on more than one row.
   const { data: currentTerm } = await supabase
     .from("terms")
-    .select("id, term_name, academic_sessions(name)")
+    .select("id, term_name, academic_sessions!inner(name, is_current)")
     .eq("is_current", true)
+    .eq("academic_sessions.is_current", true)
     .maybeSingle();
 
   const { data: feeStructures } = activeDivisionId && currentTerm

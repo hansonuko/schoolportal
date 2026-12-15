@@ -221,6 +221,385 @@ export type Database = {
           },
         ]
       }
+      cbt_attempt_answer_keys: {
+        Row: {
+          attempt_question_id: string
+          correct_option_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_question_id: string
+          correct_option_key: string
+        }
+        Update: {
+          attempt_question_id?: string
+          correct_option_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cbt_attempt_answer_keys_attempt_question_id_fkey"
+            columns: ["attempt_question_id"]
+            isOneToOne: true
+            referencedRelation: "cbt_attempt_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cbt_attempt_answers: {
+        Row: {
+          answered_at: string
+          attempt_question_id: string
+          id: string
+          selected_option_key: string | null
+          theory_answer_text: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string
+          attempt_question_id: string
+          id?: string
+          selected_option_key?: string | null
+          theory_answer_text?: string | null
+        }
+        Update: {
+          answered_at?: string
+          attempt_question_id?: string
+          id?: string
+          selected_option_key?: string | null
+          theory_answer_text?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cbt_attempt_answers_attempt_question_id_fkey"
+            columns: ["attempt_question_id"]
+            isOneToOne: true
+            referencedRelation: "cbt_attempt_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cbt_attempt_questions: {
+        Row: {
+          attempt_id: string
+          id: string
+          marks: number
+          options: Json | null
+          order_index: number
+          question_id: string | null
+          question_text: string
+          question_type: Database["public"]["Enums"]["cbt_question_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_id: string
+          id?: string
+          marks: number
+          options?: Json | null
+          order_index: number
+          question_id?: string | null
+          question_text: string
+          question_type: Database["public"]["Enums"]["cbt_question_type"]
+        }
+        Update: {
+          attempt_id?: string
+          id?: string
+          marks?: number
+          options?: Json | null
+          order_index?: number
+          question_id?: string | null
+          question_text?: string
+          question_type?: Database["public"]["Enums"]["cbt_question_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cbt_attempt_questions_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "cbt_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_attempt_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "cbt_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cbt_attempt_theory_grades: {
+        Row: {
+          attempt_question_id: string
+          graded_at: string
+          graded_by: string
+          marks_awarded: number
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_question_id: string
+          graded_at?: string
+          graded_by: string
+          marks_awarded: number
+        }
+        Update: {
+          attempt_question_id?: string
+          graded_at?: string
+          graded_by?: string
+          marks_awarded?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cbt_attempt_theory_grades_attempt_question_id_fkey"
+            columns: ["attempt_question_id"]
+            isOneToOne: true
+            referencedRelation: "cbt_attempt_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_attempt_theory_grades_graded_by_fkey"
+            columns: ["graded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cbt_attempts: {
+        Row: {
+          division_id: string
+          exam_id: string
+          id: string
+          objective_score: number | null
+          school_id: string
+          started_at: string
+          status: Database["public"]["Enums"]["cbt_attempt_status"]
+          student_class_enrollment_id: string
+          submitted_at: string | null
+          total_marks_possible: number
+          total_score: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          division_id: string
+          exam_id: string
+          id?: string
+          objective_score?: number | null
+          school_id: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["cbt_attempt_status"]
+          student_class_enrollment_id: string
+          submitted_at?: string | null
+          total_marks_possible: number
+          total_score?: number | null
+        }
+        Update: {
+          division_id?: string
+          exam_id?: string
+          id?: string
+          objective_score?: number | null
+          school_id?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["cbt_attempt_status"]
+          student_class_enrollment_id?: string
+          submitted_at?: string | null
+          total_marks_possible?: number
+          total_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cbt_attempts_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_attempts_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "cbt_exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_attempts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_attempts_student_class_enrollment_id_fkey"
+            columns: ["student_class_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cbt_exams: {
+        Row: {
+          class_id: string
+          created_at: string
+          created_by: string
+          division_id: string
+          duration_minutes: number
+          id: string
+          is_published: boolean
+          objective_count: number
+          school_id: string
+          subject_id: string
+          term_id: string
+          theory_count: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          created_by: string
+          division_id: string
+          duration_minutes: number
+          id?: string
+          is_published?: boolean
+          objective_count?: number
+          school_id: string
+          subject_id: string
+          term_id: string
+          theory_count?: number
+          title: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          created_by?: string
+          division_id?: string
+          duration_minutes?: number
+          id?: string
+          is_published?: boolean
+          objective_count?: number
+          school_id?: string
+          subject_id?: string
+          term_id?: string
+          theory_count?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cbt_exams_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_exams_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_exams_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_exams_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_exams_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_exams_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cbt_questions: {
+        Row: {
+          correct_option_key: string | null
+          created_at: string
+          created_by: string
+          division_id: string
+          id: string
+          marks: number
+          options: Json | null
+          question_text: string
+          question_type: Database["public"]["Enums"]["cbt_question_type"]
+          school_id: string
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          correct_option_key?: string | null
+          created_at?: string
+          created_by: string
+          division_id: string
+          id?: string
+          marks?: number
+          options?: Json | null
+          question_text: string
+          question_type: Database["public"]["Enums"]["cbt_question_type"]
+          school_id: string
+          subject_id: string
+        }
+        Update: {
+          correct_option_key?: string | null
+          created_at?: string
+          created_by?: string
+          division_id?: string
+          id?: string
+          marks?: number
+          options?: Json | null
+          question_text?: string
+          question_type?: Database["public"]["Enums"]["cbt_question_type"]
+          school_id?: string
+          subject_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cbt_questions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_questions_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_questions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cbt_questions_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_subjects: {
         Row: {
           class_id: string
@@ -1231,6 +1610,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cbt_attempt_question_in_progress: {
+        Args: { target_attempt_question_id: string }
+        Returns: boolean
+      }
       current_school_id: { Args: Record<PropertyKey, never>; Returns: string }
       has_role_in_division: {
         Args: { target_division_id: string }
@@ -1238,6 +1621,10 @@ export type Database = {
       }
       is_assigned_teacher: {
         Args: { target_class_id: string; target_subject_id: string }
+        Returns: boolean
+      }
+      is_enrolled_for_cbt_exam: {
+        Args: { target_exam_id: string }
         Returns: boolean
       }
       is_enrolled_in_fee_structure: {
@@ -1251,10 +1638,27 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff_in_division: {
+        Args: { target_division_id: string }
+        Returns: boolean
+      }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      owns_cbt_attempt_question: {
+        Args: { target_attempt_question_id: string }
+        Returns: boolean
+      }
       owns_student_enrollment: {
         Args: { target_enrollment_id: string }
         Returns: boolean
+      }
+      recompute_cbt_attempt_score: {
+        Args: { target_attempt_id: string }
+        Returns: undefined
+      }
+      start_cbt_attempt: { Args: { target_exam_id: string }; Returns: string }
+      submit_cbt_attempt: {
+        Args: { target_attempt_id: string }
+        Returns: undefined
       }
     }
     Enums: {
@@ -1265,6 +1669,8 @@ export type Database = {
         | "bursar"
         | "parent"
         | "student"
+      cbt_attempt_status: "in_progress" | "submitted" | "graded"
+      cbt_question_type: "objective" | "theory"
       descriptor_rating: "excellent" | "good" | "fair" | "poor"
       division_type: "nursery_primary" | "secondary"
       operating_mode: "nursery_primary" | "secondary" | "dual"
@@ -1407,6 +1813,8 @@ export const Constants = {
         "parent",
         "student",
       ],
+      cbt_attempt_status: ["in_progress", "submitted", "graded"],
+      cbt_question_type: ["objective", "theory"],
       descriptor_rating: ["excellent", "good", "fair", "poor"],
       division_type: ["nursery_primary", "secondary"],
       operating_mode: ["nursery_primary", "secondary", "dual"],

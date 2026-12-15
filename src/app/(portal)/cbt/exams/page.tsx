@@ -1,0 +1,271 @@
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { resolveActiveDivisionId } from "@/lib/portal/active-division";
+import { createClient } from "@/lib/supabase/server";
+import { DivisionSwitcher } from "@/components/portal/division-switcher";
+import { createExam, togglePublishExam } from "./actions";
+
+export default async function CbtExamsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ division?: string; error?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  const { division: requestedDivisionId, error } = await searchParams;
+
+  const supabase = await createClient();
+  const { data: divisions } = await supabase
+    .from("divisions")
+    .select("id, name, division_type");
+
+  const activeDivisionId = resolveActiveDivisionId(
+    user,
+    divisions ?? [],
+    requestedDivisionId,
+  );
+
+  const [{ data: exams }, { data: classes }, { data: subjects }, { data: terms }] =
+    activeDivisionId
+      ? await Promise.all([
+          supabase
+            .from("cbt_exams")
+            .select(
+              "id, title, duration_minutes, objective_count, theory_count, is_published, classes(name), subjects(name), terms(term_name, academic_sessions(name))",
+            )
+            .eq("division_id", activeDivisionId)
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("classes")
+            .select("id, name")
+            .eq("division_id", activeDivisionId)
+            .order("name"),
+          supabase
+            .from("subjects")
+            .select("id, name")
+            .eq("division_id", activeDivisionId)
+            .order("name"),
+          supabase
+            .from("terms")
+            .select("id, term_name, academic_sessions!inner(name, school_id)")
+            .eq("academic_sessions.school_id", user.schoolId),
+        ])
+      : [{ data: null }, { data: null }, { data: null }, { data: null }];
+
+  return (
+    <div className="space-y-6">
+      {user.isSuperAdmin && (
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-4 shadow-lg backdrop-blur-lg">
+          <span className="text-sm text-muted-foreground">Division:</span>
+          <DivisionSwitcher
+            divisions={divisions ?? []}
+            activeDivisionId={activeDivisionId}
+          />
+        </div>
+      )}
+
+      {error && (
+        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
+        <h2 className="font-display text-lg tracking-tight text-foreground">
+          CBT exams
+        </h2>
+        <ul className="mt-3 divide-y divide-border">
+          {exams?.length ? (
+            exams.map((e) => (
+              <li
+                key={e.id}
+                className="flex items-center justify-between py-2 text-sm"
+              >
+                <span className="text-foreground">
+                  {e.title}{" "}
+                  <span className="text-muted-foreground">
+                    ({e.classes?.name} — {e.subjects?.name},{" "}
+                    {e.terms?.academic_sessions?.name} {e.terms?.term_name},{" "}
+                    {e.duration_minutes} min, {e.objective_count} objective +{" "}
+                    {e.theory_count} theory)
+                  </span>
+                </span>
+                <span className="flex items-center gap-3">
+                  <span
+                    className={
+                      e.is_published
+                        ? "text-brand-primary"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    {e.is_published ? "Published" : "Draft"}
+                  </span>
+                  <form action={togglePublishExam}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <input
+                      type="hidden"
+                      name="divisionId"
+                      value={activeDivisionId}
+                    />
+                    <input
+                      type="hidden"
+                      name="is_published"
+                      value={String(e.is_published)}
+                    />
+                    <button
+                      type="submit"
+                      className="text-muted-foreground hover:text-brand-primary hover:underline"
+                    >
+                      {e.is_published ? "Unpublish" : "Publish"}
+                    </button>
+                  </form>
+                  <a
+                    href={`/cbt/exams/${e.id}/delete`}
+                    className="text-destructive hover:underline"
+                  >
+                    Delete
+                  </a>
+                </span>
+              </li>
+            ))
+          ) : (
+            <li className="py-2 text-sm text-muted-foreground">
+              No exams created yet.
+            </li>
+          )}
+        </ul>
+      </div>
+
+      {activeDivisionId && (
+        <form
+          action={createExam}
+          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
+        >
+          <h2 className="font-display text-lg tracking-tight text-foreground">
+            Create an exam
+          </h2>
+          <input type="hidden" name="schoolId" value={user.schoolId} />
+          <input type="hidden" name="divisionId" value={activeDivisionId} />
+
+          <div>
+            <label className="block text-sm text-muted-foreground">
+              Title
+            </label>
+            <input
+              name="title"
+              required
+              placeholder="JSS1 Mathematics Mock"
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm text-muted-foreground">
+              Class
+            </label>
+            <select
+              name="class_id"
+              required
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+            >
+              {(classes ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm text-muted-foreground">
+              Subject
+            </label>
+            <select
+              name="subject_id"
+              required
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+            >
+              {(subjects ?? []).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm text-muted-foreground">
+              Term
+            </label>
+            <select
+              name="term_id"
+              required
+              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+            >
+              {(terms ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.academic_sessions?.name} — {t.term_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-sm text-muted-foreground">
+                Duration (min)
+              </label>
+              <input
+                type="number"
+                name="duration_minutes"
+                defaultValue={30}
+                min={1}
+                required
+                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-muted-foreground">
+                Objective count
+              </label>
+              <input
+                type="number"
+                name="objective_count"
+                defaultValue={0}
+                min={0}
+                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-muted-foreground">
+                Theory count
+              </label>
+              <input
+                type="number"
+                name="theory_count"
+                defaultValue={0}
+                min={0}
+                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+              />
+            </div>
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+            Make sure the question bank for this subject/division has at
+            least this many objective and theory questions — a student
+            starting the exam draws at most what exists, so an
+            under-stocked bank silently produces a shorter paper rather
+            than an error.
+          </p>
+
+          <button
+            type="submit"
+            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
+          >
+            Create exam (draft)
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

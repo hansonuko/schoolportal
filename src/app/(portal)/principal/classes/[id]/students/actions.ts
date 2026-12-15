@@ -62,6 +62,38 @@ export async function updateEnrollment(formData: FormData) {
   redirect(`/principal/classes/${newClassId}/students`);
 }
 
+// Thin action, same shape as fees/actions.ts's initiatePayment: the Edge
+// Function does the real work (templating, Resend call, rate-limit check,
+// logging to email_notifications) under the caller's own session — see
+// docs/BUILD_PHASES.md Phase 5.
+export async function notifyResultRelease(formData: FormData) {
+  const supabase = await createClient();
+  const enrollmentId = String(formData.get("enrollmentId"));
+  const classId = String(formData.get("classId"));
+  const path = `/principal/classes/${classId}/students`;
+
+  const { error } = await supabase.functions.invoke("resend-dispatch", {
+    body: {
+      studentClassEnrollmentId: enrollmentId,
+      notificationType: "result_release",
+    },
+  });
+
+  if (error) {
+    let message = error.message;
+    try {
+      const body = await (error as { context?: Response }).context?.json?.();
+      if (body?.error) message = body.error;
+    } catch {
+      // Fall back to error.message below.
+    }
+    redirect(`${path}?error=${encodeURIComponent(message)}`);
+  }
+
+  revalidatePath(path);
+  redirect(`${path}?sent=result_release`);
+}
+
 export async function deleteEnrollment(formData: FormData) {
   const supabase = await createClient();
   const enrollmentId = String(formData.get("enrollmentId"));

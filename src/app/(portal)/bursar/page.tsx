@@ -3,16 +3,17 @@ import { resolveActiveDivisionId } from "@/lib/portal/active-division";
 import { createClient } from "@/lib/supabase/server";
 import { DivisionSwitcher } from "@/components/portal/division-switcher";
 import { ReceiptDownload } from "./ReceiptDownloadLoader";
+import { sendFeeReminder } from "./actions";
 
 export default async function BursarDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ division?: string }>;
+  searchParams: Promise<{ division?: string; error?: string; sent?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const { division: requestedDivisionId } = await searchParams;
+  const { division: requestedDivisionId, error, sent } = await searchParams;
 
   const supabase = await createClient();
   const { data: divisions } = await supabase
@@ -87,6 +88,8 @@ export default async function BursarDashboardPage({
   }
 
   const outstanding: {
+    enrollmentId: string;
+    feeStructureId: string;
     studentName: string;
     feeStructureName: string;
     owed: number;
@@ -109,6 +112,8 @@ export default async function BursarDashboardPage({
       const balance = owed - paid;
       if (balance > 0) {
         outstanding.push({
+          enrollmentId: e.id,
+          feeStructureId: fs.id,
           studentName: e.profiles?.full_name ?? "",
           feeStructureName: `${fs.name} (${fs.classes?.name})`,
           owed,
@@ -127,6 +132,18 @@ export default async function BursarDashboardPage({
 
   return (
     <div className="space-y-6">
+      {error && (
+        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      {sent === "fee_reminder" && (
+        <p className="rounded-md border border-brand-primary bg-brand-primary/10 px-3 py-2 text-sm text-brand-primary">
+          Fee reminder email sent.
+        </p>
+      )}
+
       {user.isSuperAdmin && (
         <div className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-4 shadow-lg backdrop-blur-lg">
           <span className="text-sm text-muted-foreground">Division:</span>
@@ -181,8 +198,35 @@ export default async function BursarDashboardPage({
                         ({o.feeStructureName})
                       </span>
                     </span>
-                    <span className="text-destructive">
-                      ₦{o.balance.toLocaleString()} owed
+                    <span className="flex items-center gap-3">
+                      <span className="text-destructive">
+                        ₦{o.balance.toLocaleString()} owed
+                      </span>
+                      <form action={sendFeeReminder}>
+                        <input
+                          type="hidden"
+                          name="enrollmentId"
+                          value={o.enrollmentId}
+                        />
+                        <input
+                          type="hidden"
+                          name="feeStructureId"
+                          value={o.feeStructureId}
+                        />
+                        {activeDivisionId && (
+                          <input
+                            type="hidden"
+                            name="division"
+                            value={activeDivisionId}
+                          />
+                        )}
+                        <button
+                          type="submit"
+                          className="text-muted-foreground hover:text-brand-primary hover:underline"
+                        >
+                          Send reminder
+                        </button>
+                      </form>
                     </span>
                   </li>
                 ))

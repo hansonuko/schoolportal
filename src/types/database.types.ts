@@ -354,6 +354,192 @@ export type Database = {
           },
         ]
       }
+      fee_overrides: {
+        Row: {
+          adjusted_total: number
+          created_at: string
+          created_by: string | null
+          division_id: string
+          fee_structure_id: string
+          id: string
+          reason: string | null
+          school_id: string
+          student_class_enrollment_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          adjusted_total: number
+          created_at?: string
+          created_by?: string | null
+          division_id: string
+          fee_structure_id: string
+          id?: string
+          reason?: string | null
+          school_id: string
+          student_class_enrollment_id: string
+        }
+        Update: {
+          adjusted_total?: number
+          created_at?: string
+          created_by?: string | null
+          division_id?: string
+          fee_structure_id?: string
+          id?: string
+          reason?: string | null
+          school_id?: string
+          student_class_enrollment_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_overrides_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_overrides_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_overrides_fee_structure_id_fkey"
+            columns: ["fee_structure_id"]
+            isOneToOne: false
+            referencedRelation: "fee_structures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_overrides_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_overrides_student_class_enrollment_id_fkey"
+            columns: ["student_class_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_structure_items: {
+        Row: {
+          amount: number
+          created_at: string
+          division_id: string
+          fee_structure_id: string
+          id: string
+          name: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          division_id: string
+          fee_structure_id: string
+          id?: string
+          name: string
+          school_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          division_id?: string
+          fee_structure_id?: string
+          id?: string
+          name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_structure_items_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structure_items_fee_structure_id_fkey"
+            columns: ["fee_structure_id"]
+            isOneToOne: false
+            referencedRelation: "fee_structures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structure_items_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_structures: {
+        Row: {
+          class_id: string
+          created_at: string
+          division_id: string
+          id: string
+          name: string
+          school_id: string
+          term_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          division_id: string
+          id?: string
+          name: string
+          school_id: string
+          term_id: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          division_id?: string
+          id?: string
+          name?: string
+          school_id?: string
+          term_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_structures_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structures_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structures_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_structures_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       grading_bands: {
         Row: {
           created_at: string
@@ -398,6 +584,117 @@ export type Database = {
             foreignKeyName: "grading_bands_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          division_id: string
+          fee_structure_id: string
+          id: string
+          paid_at: string | null
+          paystack_reference: string
+          raw_webhook_payload: Json | null
+          school_id: string
+          split_code: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          student_class_enrollment_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          division_id: string
+          fee_structure_id: string
+          id?: string
+          paid_at?: string | null
+          paystack_reference: string
+          raw_webhook_payload?: Json | null
+          school_id: string
+          split_code?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          student_class_enrollment_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          division_id?: string
+          fee_structure_id?: string
+          id?: string
+          paid_at?: string | null
+          paystack_reference?: string
+          raw_webhook_payload?: Json | null
+          school_id?: string
+          split_code?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          student_class_enrollment_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_fee_structure_id_fkey"
+            columns: ["fee_structure_id"]
+            isOneToOne: false
+            referencedRelation: "fee_structures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_student_class_enrollment_id_fkey"
+            columns: ["student_class_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      paystack_split_configs: {
+        Row: {
+          created_at: string
+          id: string
+          school_id: string
+          split_percentage: number
+          subaccount_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          school_id: string
+          split_percentage: number
+          subaccount_code: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          school_id?: string
+          split_percentage?: number
+          subaccount_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paystack_split_configs_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
             referencedRelation: "schools"
             referencedColumns: ["id"]
           },
@@ -943,6 +1240,10 @@ export type Database = {
         Args: { target_class_id: string; target_subject_id: string }
         Returns: boolean
       }
+      is_enrolled_in_fee_structure: {
+        Args: { target_fee_structure_id: string }
+        Returns: boolean
+      }
       is_role_in_division: {
         Args: {
           target_division_id: string
@@ -967,6 +1268,7 @@ export type Database = {
       descriptor_rating: "excellent" | "good" | "fair" | "poor"
       division_type: "nursery_primary" | "secondary"
       operating_mode: "nursery_primary" | "secondary" | "dual"
+      payment_status: "pending" | "success" | "failed"
       sss_stream: "science" | "art" | "commercial"
       term_name: "first" | "second" | "third"
       trait_category: "affective" | "psychomotor"
@@ -1108,6 +1410,7 @@ export const Constants = {
       descriptor_rating: ["excellent", "good", "fair", "poor"],
       division_type: ["nursery_primary", "secondary"],
       operating_mode: ["nursery_primary", "secondary", "dual"],
+      payment_status: ["pending", "success", "failed"],
       sss_stream: ["science", "art", "commercial"],
       term_name: ["first", "second", "third"],
       trait_category: ["affective", "psychomotor"],

@@ -1,0 +1,142 @@
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { createClient } from "@/lib/supabase/server";
+import { startAttempt } from "./actions";
+
+export default async function CbtHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  const { error } = await searchParams;
+
+  const supabase = await createClient();
+
+  // Explicit self-filter (same convention as /fees, /report-card) rather
+  // than relying only on RLS breadth — this keeps the page correctly
+  // "mine" even for a non-student account that happens to visit it
+  // (staff have no enrollments of their own, so both queries below come
+  // back empty for them).
+  const { data: enrollments } = await supabase
+    .from("student_class_enrollments")
+    .select("id, class_id, academic_session_id")
+    .eq("profile_id", user.id);
+
+  const enrollmentPairs = new Set(
+    (enrollments ?? []).map((e) => `${e.class_id}:${e.academic_session_id}`),
+  );
+  const enrollmentIds = (enrollments ?? []).map((e) => e.id);
+
+  const { data: exams } = enrollmentIds.length
+    ? await supabase
+        .from("cbt_exams")
+        .select(
+          "id, title, duration_minutes, objective_count, theory_count, class_id, classes(name), subjects(name), terms(academic_session_id)",
+        )
+        .eq("is_published", true)
+    : { data: null };
+
+  const { data: attempts } = enrollmentIds.length
+    ? await supabase
+        .from("cbt_attempts")
+        .select(
+          "id, exam_id, status, objective_score, total_score, total_marks_possible, started_at, cbt_exams(title)",
+        )
+        .in("student_class_enrollment_id", enrollmentIds)
+        .order("started_at", { ascending: false })
+    : { data: null };
+
+  const attemptedExamIds = new Set((attempts ?? []).map((a) => a.exam_id));
+
+  const available = (exams ?? []).filter(
+    (e) =>
+      enrollmentPairs.has(`${e.class_id}:${e.terms?.academic_session_id}`) &&
+      !attemptedExamIds.has(e.id),
+  );
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
+        <h2 className="font-display text-lg tracking-tight text-foreground">
+          Available CBT exams
+        </h2>
+        <ul className="mt-3 divide-y divide-border">
+          {available.length ? (
+            available.map((e) => (
+              <li
+                key={e.id}
+                className="flex items-center justify-between py-2 text-sm text-foreground"
+              >
+                <span>
+                  {e.title}{" "}
+                  <span className="text-muted-foreground">
+                    ({e.classes?.name} — {e.subjects?.name},{" "}
+                    {e.duration_minutes} min)
+                  </span>
+                </span>
+                <form action={startAttempt}>
+                  <input type="hidden" name="examId" value={e.id} />
+                  <button
+                    type="submit"
+                    className="rounded-md bg-brand-primary px-3 py-1.5 text-sm font-medium text-brand-primary-foreground"
+                  >
+                    Start
+                  </button>
+                </form>
+              </li>
+            ))
+          ) : (
+            <li className="py-2 text-sm text-muted-foreground">
+              No exams available right now.
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
+        <h2 className="font-display text-lg tracking-tight text-foreground">
+          Your attempts
+        </h2>
+        <ul className="mt-3 divide-y divide-border">
+          {attempts?.length ? (
+            attempts.map((a) => (
+              <li
+                key={a.id}
+                className="flex items-center justify-between py-2 text-sm text-foreground"
+              >
+                <span>
+                  {a.cbt_exams?.title}{" "}
+                  <span className="text-muted-foreground">
+                    ({a.status}
+                    {a.status === "graded"
+                      ? ` — ${a.total_score}/${a.total_marks_possible}`
+                      : ""}
+                    )
+                  </span>
+                </span>
+                <a
+                  href={`/cbt/attempts/${a.id}`}
+                  className="text-brand-primary hover:underline"
+                >
+                  {a.status === "in_progress" ? "Continue" : "View"}
+                </a>
+              </li>
+            ))
+          ) : (
+            <li className="py-2 text-sm text-muted-foreground">
+              No attempts yet.
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+  );
+}

@@ -91,6 +91,38 @@ export default async function DashboardPage({
           My report cards →
         </Link>
       )}
+
+      {(canManageAcademics || isTeacher) && (
+        <>
+          <Link
+            href="/cbt/questions"
+            className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+          >
+            CBT question bank →
+          </Link>
+          <Link
+            href="/cbt/exams"
+            className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+          >
+            CBT exams →
+          </Link>
+          <Link
+            href="/cbt/grading"
+            className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+          >
+            Grade CBT theory answers →
+          </Link>
+        </>
+      )}
+
+      {isStudent && (
+        <Link
+          href="/cbt"
+          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+        >
+          CBT practice exams →
+        </Link>
+      )}
     </main>
   );
 }

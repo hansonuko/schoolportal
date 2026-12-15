@@ -32,3 +32,53 @@ export async function createEnrollment(formData: FormData) {
   revalidatePath(path);
   redirect(path);
 }
+
+export async function updateEnrollment(formData: FormData) {
+  const supabase = await createClient();
+  const enrollmentId = String(formData.get("enrollmentId"));
+  const originClassId = String(formData.get("originClassId"));
+  const newClassId = String(formData.get("classId"));
+  const editPath = `/principal/classes/${originClassId}/students/${enrollmentId}/edit`;
+  const rosterPath = `/principal/classes/${originClassId}/students`;
+
+  const stream = String(formData.get("stream") ?? "").trim() as
+    | SssStream
+    | "";
+
+  const { error } = await supabase
+    .from("student_class_enrollments")
+    .update({
+      class_id: newClassId,
+      stream: stream || null,
+    })
+    .eq("id", enrollmentId);
+
+  if (error) {
+    redirect(`${editPath}?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath(rosterPath);
+  revalidatePath(`/principal/classes/${newClassId}/students`);
+  redirect(`/principal/classes/${newClassId}/students`);
+}
+
+export async function deleteEnrollment(formData: FormData) {
+  const supabase = await createClient();
+  const enrollmentId = String(formData.get("enrollmentId"));
+  const classId = String(formData.get("classId"));
+  const rosterPath = `/principal/classes/${classId}/students`;
+
+  const { error } = await supabase
+    .from("student_class_enrollments")
+    .delete()
+    .eq("id", enrollmentId);
+
+  if (error) {
+    redirect(
+      `${rosterPath}/${enrollmentId}/delete?error=${encodeURIComponent(error.message)}`,
+    );
+  }
+
+  revalidatePath(rosterPath);
+  redirect(rosterPath);
+}

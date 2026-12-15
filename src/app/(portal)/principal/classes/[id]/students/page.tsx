@@ -93,12 +93,26 @@ export default async function ClassStudentsPage({
                     {r.stream ? `, ${r.stream}` : ""})
                   </span>
                 </span>
-                <a
-                  href={`/report-card/${r.id}`}
-                  className="text-brand-primary hover:underline"
-                >
-                  Report card
-                </a>
+                <span className="flex items-center gap-3">
+                  <a
+                    href={`/report-card/${r.id}`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Report card
+                  </a>
+                  <a
+                    href={`/principal/classes/${id}/students/${r.id}/edit`}
+                    className="text-muted-foreground hover:text-brand-primary hover:underline"
+                  >
+                    Edit
+                  </a>
+                  <a
+                    href={`/principal/classes/${id}/students/${r.id}/delete`}
+                    className="text-destructive hover:underline"
+                  >
+                    Remove
+                  </a>
+                </span>
               </li>
             ))
           ) : (

@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { GlassCard, CardContent } from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 // Purely informational — never a write path. The actual status comes from
 // re-reading `payments.status`, never from Paystack's redirect query
@@ -35,20 +37,30 @@ export default async function PaymentCallbackPage({
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <h1 className="font-display text-3xl tracking-tight text-foreground">
-        Payment status
-      </h1>
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <p className="text-sm text-foreground">{message}</p>
-      </div>
-      {payment?.student_class_enrollment_id && (
-        <a
-          href={`/fees/${payment.student_class_enrollment_id}`}
-          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-        >
-          ← Back to fees
-        </a>
-      )}
+      <RevealGroup className="space-y-6">
+        <RevealItem>
+          <h1 className="font-display text-3xl tracking-tight text-foreground">
+            Payment status
+          </h1>
+        </RevealItem>
+        <RevealItem>
+          <GlassCard>
+            <CardContent>
+              <p className="text-sm text-foreground">{message}</p>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
+        {payment?.student_class_enrollment_id && (
+          <RevealItem>
+            <a
+              href={`/fees/${payment.student_class_enrollment_id}`}
+              className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+            >
+              ← Back to fees
+            </a>
+          </RevealItem>
+        )}
+      </RevealGroup>
     </main>
   );
 }

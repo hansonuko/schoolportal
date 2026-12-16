@@ -1,5 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { deleteClass } from "../../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
 
 export default async function DeleteClassPage({
   params,
@@ -19,7 +27,7 @@ export default async function DeleteClassPage({
     .single();
 
   if (!klass) {
-    return <p className="text-sm text-muted-foreground">Class not found.</p>;
+    return <p className="p-8 text-sm text-muted-foreground">Class not found.</p>;
   }
 
   const { data: enrollments } = await supabase
@@ -69,51 +77,52 @@ export default async function DeleteClassPage({
   ].filter((item) => item.count > 0);
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="space-y-4 rounded-xl border border-destructive/50 bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Delete &quot;{klass.name}&quot;?
-        </h2>
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle className="text-destructive">
+              Delete &quot;{klass.name}&quot;?
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {impact.length > 0 ? (
+              <div className="text-sm text-foreground">
+                <p>This will also permanently remove:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
+                  {impact.map((item) => (
+                    <li key={item.label}>
+                      {item.count} {item.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Nothing else depends on this class.
+              </p>
+            )}
 
-        {impact.length > 0 ? (
-          <div className="text-sm text-foreground">
-            <p>This will also permanently remove:</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
-              {impact.map((item) => (
-                <li key={item.label}>
-                  {item.count} {item.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Nothing else depends on this class.
-          </p>
-        )}
-
-        <form action={deleteClass} className="flex gap-3">
-          <input type="hidden" name="id" value={klass.id} />
-          <a
-            href="/principal/classes"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Cancel
-          </a>
-          <button
-            type="submit"
-            className="rounded-md bg-destructive px-4 py-2 text-sm font-medium text-white transition-opacity disabled:opacity-50"
-          >
-            Delete anyway
-          </button>
-        </form>
-      </div>
-    </div>
+            <form action={deleteClass} className="flex gap-3">
+              <input type="hidden" name="id" value={klass.id} />
+              <Button type="button" variant="outline" asChild>
+                <a href="/principal/classes">Cancel</a>
+              </Button>
+              <Button type="submit" variant="destructive">
+                Delete anyway
+              </Button>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { initiatePayment } from "../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
 
 export default async function EnrollmentFeesPage({
   params,
@@ -77,116 +85,138 @@ export default async function EnrollmentFeesPage({
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <h1 className="font-display text-3xl tracking-tight text-foreground">
-        Fees — {enrollment.profiles?.full_name}
-      </h1>
-      <p className="text-sm text-muted-foreground">
-        {enrollment.classes?.name} — {enrollment.academic_sessions?.name}
-      </p>
+      <RevealGroup className="space-y-6">
+        <RevealItem>
+          <h1 className="font-display text-3xl tracking-tight text-foreground">
+            Fees — {enrollment.profiles?.full_name}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {enrollment.classes?.name} — {enrollment.academic_sessions?.name}
+          </p>
+        </RevealItem>
 
-      {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+        {error && (
+          <RevealItem>
+            <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          </RevealItem>
+        )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Fee structures
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {feeStructures?.length ? (
-            feeStructures.map((fs) => {
-              const itemsTotal = (fs.fee_structure_items ?? []).reduce(
-                (sum, item) => sum + Number(item.amount),
-                0,
-              );
-              const owed = overrideMap.get(fs.id) ?? itemsTotal;
-              const paid = paidMap.get(fs.id) ?? 0;
-              const balance = owed - paid;
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Fee structures</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="divide-y divide-border">
+                {feeStructures?.length ? (
+                  feeStructures.map((fs) => {
+                    const itemsTotal = (fs.fee_structure_items ?? []).reduce(
+                      (sum, item) => sum + Number(item.amount),
+                      0,
+                    );
+                    const owed = overrideMap.get(fs.id) ?? itemsTotal;
+                    const paid = paidMap.get(fs.id) ?? 0;
+                    const balance = owed - paid;
 
-              return (
-                <li key={fs.id} className="space-y-2 py-3">
-                  <div className="flex items-center justify-between text-sm text-foreground">
-                    <span>
-                      {fs.name}{" "}
-                      <span className="text-muted-foreground">
-                        ({fs.terms?.term_name})
+                    return (
+                      <li key={fs.id} className="space-y-2 py-3">
+                        <div className="flex items-center justify-between text-sm text-foreground">
+                          <span>
+                            {fs.name}{" "}
+                            <span className="text-muted-foreground">
+                              ({fs.terms?.term_name})
+                            </span>
+                          </span>
+                          <span>
+                            ₦{owed.toLocaleString()} owed, ₦
+                            {paid.toLocaleString()} paid
+                          </span>
+                        </div>
+                        {balance > 0 ? (
+                          <form action={initiatePayment}>
+                            <input
+                              type="hidden"
+                              name="enrollmentId"
+                              value={enrollmentId}
+                            />
+                            <input
+                              type="hidden"
+                              name="feeStructureId"
+                              value={fs.id}
+                            />
+                            <Button type="submit">
+                              Pay ₦{balance.toLocaleString()} now
+                            </Button>
+                          </form>
+                        ) : (
+                          <p className="text-sm text-brand-primary">Fully paid</p>
+                        )}
+                      </li>
+                    );
+                  })
+                ) : (
+                  <li className="py-2 text-sm text-muted-foreground">
+                    No fee structures set for this class/session yet.
+                  </li>
+                )}
+              </ul>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
+
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Payment history</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="divide-y divide-border">
+                {payments?.length ? (
+                  payments.map((p) => (
+                    <li
+                      key={p.id}
+                      className="flex items-center justify-between py-2 text-sm text-foreground"
+                    >
+                      <span>
+                        ₦{Number(p.amount).toLocaleString()}{" "}
+                        <span className="text-muted-foreground">
+                          ({p.paystack_reference})
+                        </span>
                       </span>
-                    </span>
-                    <span>
-                      ₦{owed.toLocaleString()} owed, ₦{paid.toLocaleString()} paid
-                    </span>
-                  </div>
-                  {balance > 0 ? (
-                    <form action={initiatePayment}>
-                      <input type="hidden" name="enrollmentId" value={enrollmentId} />
-                      <input type="hidden" name="feeStructureId" value={fs.id} />
-                      <button
-                        type="submit"
-                        className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
+                      <span
+                        className={
+                          p.status === "success"
+                            ? "text-brand-primary"
+                            : p.status === "failed"
+                              ? "text-destructive"
+                              : "text-muted-foreground"
+                        }
                       >
-                        Pay ₦{balance.toLocaleString()} now
-                      </button>
-                    </form>
-                  ) : (
-                    <p className="text-sm text-brand-primary">Fully paid</p>
-                  )}
-                </li>
-              );
-            })
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No fee structures set for this class/session yet.
-            </li>
-          )}
-        </ul>
-      </div>
+                        {p.status}
+                      </span>
+                    </li>
+                  ))
+                ) : (
+                  <li className="py-2 text-sm text-muted-foreground">
+                    No payment attempts yet.
+                  </li>
+                )}
+              </ul>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Payment history
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {payments?.length ? (
-            payments.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>
-                  ₦{Number(p.amount).toLocaleString()}{" "}
-                  <span className="text-muted-foreground">
-                    ({p.paystack_reference})
-                  </span>
-                </span>
-                <span
-                  className={
-                    p.status === "success"
-                      ? "text-brand-primary"
-                      : p.status === "failed"
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                  }
-                >
-                  {p.status}
-                </span>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No payment attempts yet.
-            </li>
-          )}
-        </ul>
-      </div>
-
-      <Link
-        href="/fees"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to my fees
-      </Link>
+        <RevealItem>
+          <Link
+            href="/fees"
+            className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+          >
+            ← Back to my fees
+          </Link>
+        </RevealItem>
+      </RevealGroup>
     </main>
   );
 }

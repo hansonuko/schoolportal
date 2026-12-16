@@ -1,5 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
+import { GlassCard, CardContent } from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function RatingsRosterPage({
   params,
@@ -26,7 +28,7 @@ export default async function RatingsRosterPage({
 
   if (!assignment) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Assignment not found, or it isn&apos;t yours.
       </p>
     );
@@ -34,7 +36,7 @@ export default async function RatingsRosterPage({
 
   if (assignment.classes?.divisions?.division_type !== "nursery_primary") {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Affective/psychomotor ratings only apply to Nursery &amp; Primary
         classes.
       </p>
@@ -57,8 +59,8 @@ export default async function RatingsRosterPage({
     .eq("academic_session_id", assignment.academic_session_id);
 
   return (
-    <div className="space-y-6">
-      <div>
+    <RevealGroup className="space-y-6 p-8">
+      <RevealItem>
         <h2 className="font-display text-lg tracking-tight text-foreground">
           {assignment.classes?.name} — affective/psychomotor ratings
         </h2>
@@ -84,42 +86,48 @@ export default async function RatingsRosterPage({
             No terms set up for this academic session yet.
           </p>
         )}
-      </div>
+      </RevealItem>
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <ul className="divide-y divide-border">
-          {roster?.length ? (
-            roster.map((r) => (
-              <li
-                key={r.id}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>{r.profiles?.full_name}</span>
-                {activeTermId && (
-                  <a
-                    href={`/teacher/ratings/${id}/${r.id}?term=${activeTermId}`}
-                    className="text-brand-primary hover:underline"
+      <RevealItem>
+        <GlassCard>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {roster?.length ? (
+                roster.map((r) => (
+                  <li
+                    key={r.id}
+                    className="flex items-center justify-between py-2 text-sm text-foreground"
                   >
-                    Rate
-                  </a>
-                )}
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No students enrolled in this class for this academic session
-              yet.
-            </li>
-          )}
-        </ul>
-      </div>
+                    <span>{r.profiles?.full_name}</span>
+                    {activeTermId && (
+                      <a
+                        href={`/teacher/ratings/${id}/${r.id}?term=${activeTermId}`}
+                        className="text-brand-primary hover:underline"
+                      >
+                        Rate
+                      </a>
+                    )}
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No students enrolled in this class for this academic session
+                  yet.
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
-      <a
-        href="/teacher"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to my classes
-      </a>
-    </div>
+      <RevealItem>
+        <a
+          href="/teacher"
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+        >
+          ← Back to my classes
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

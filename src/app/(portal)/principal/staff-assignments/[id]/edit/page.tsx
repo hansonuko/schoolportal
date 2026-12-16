@@ -1,6 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { updateStaffAssignment } from "../../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 export default async function EditStaffAssignmentPage({
   params,
@@ -26,7 +35,7 @@ export default async function EditStaffAssignmentPage({
 
   if (!assignment) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Staff assignment not found.
       </p>
     );
@@ -57,110 +66,103 @@ export default async function EditStaffAssignmentPage({
     ]);
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <form
-        action={updateStaffAssignment}
-        className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Edit staff assignment
-        </h2>
-        <input type="hidden" name="id" value={assignment.id} />
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Edit staff assignment</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form action={updateStaffAssignment} className="space-y-4">
+              <input type="hidden" name="id" value={assignment.id} />
 
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Teacher
-          </label>
-          <select
-            name="profile_id"
-            required
-            defaultValue={assignment.profile_id}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {(teacherRoles ?? []).map((t) => (
-              <option key={t.profile_id} value={t.profile_id}>
-                {t.profiles?.full_name}
-              </option>
-            ))}
-          </select>
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="profile_id">Teacher</Label>
+                <select
+                  id="profile_id"
+                  name="profile_id"
+                  required
+                  defaultValue={assignment.profile_id}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {(teacherRoles ?? []).map((t) => (
+                    <option key={t.profile_id} value={t.profile_id}>
+                      {t.profiles?.full_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Class
-          </label>
-          <select
-            name="class_id"
-            required
-            defaultValue={assignment.class_id}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {(classes ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="class_id">Class</Label>
+                <select
+                  id="class_id"
+                  name="class_id"
+                  required
+                  defaultValue={assignment.class_id}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {(classes ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Subject
-          </label>
-          <select
-            name="subject_id"
-            required
-            defaultValue={assignment.subject_id}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {(subjects ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="subject_id">Subject</Label>
+                <select
+                  id="subject_id"
+                  name="subject_id"
+                  required
+                  defaultValue={assignment.subject_id}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {(subjects ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Academic session
-          </label>
-          <select
-            name="academic_session_id"
-            required
-            defaultValue={assignment.academic_session_id}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {(sessions ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-                {s.is_current ? " (current)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="academic_session_id">Academic session</Label>
+                <select
+                  id="academic_session_id"
+                  name="academic_session_id"
+                  required
+                  defaultValue={assignment.academic_session_id}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {(sessions ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                      {s.is_current ? " (current)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div className="flex gap-3">
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Save
-          </button>
-          <a
-            href="/principal/staff-assignments"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Cancel
-          </a>
-        </div>
-      </form>
-    </div>
+              <div className="flex gap-3">
+                <Button type="submit">Save</Button>
+                <Button type="button" variant="outline" asChild>
+                  <a href="/principal/staff-assignments">Cancel</a>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

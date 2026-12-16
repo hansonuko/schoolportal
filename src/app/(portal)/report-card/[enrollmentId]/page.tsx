@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ReportCardDownload } from "../ReportCardDownloadLoader";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function ReportCardPage({
   params,
@@ -39,45 +40,51 @@ export default async function ReportCardPage({
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <div>
-        <h1 className="font-display text-3xl tracking-tight text-foreground">
-          Report Card
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {enrollment.profiles?.full_name} — {enrollment.classes?.name}
-        </p>
-      </div>
+      <RevealGroup className="space-y-6">
+        <RevealItem>
+          <h1 className="font-display text-3xl tracking-tight text-foreground">
+            Report Card
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {enrollment.profiles?.full_name} — {enrollment.classes?.name}
+          </p>
+        </RevealItem>
 
-      {terms?.length ? (
-        <nav className="flex flex-wrap gap-3 text-sm">
-          {terms.map((t) => (
-            <a
-              key={t.id}
-              href={`/report-card/${enrollmentId}?term=${t.id}`}
-              className={
-                t.id === activeTermId
-                  ? "font-medium text-brand-primary"
-                  : "text-muted-foreground hover:text-brand-primary"
-              }
-            >
-              {t.term_name}
-              {t.is_current ? " (current)" : ""}
-            </a>
-          ))}
-        </nav>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          No terms set up for this academic session yet.
-        </p>
-      )}
+        <RevealItem>
+          {terms?.length ? (
+            <nav className="flex flex-wrap gap-3 text-sm">
+              {terms.map((t) => (
+                <a
+                  key={t.id}
+                  href={`/report-card/${enrollmentId}?term=${t.id}`}
+                  className={
+                    t.id === activeTermId
+                      ? "font-medium text-brand-primary"
+                      : "text-muted-foreground hover:text-brand-primary"
+                  }
+                >
+                  {t.term_name}
+                  {t.is_current ? " (current)" : ""}
+                </a>
+              ))}
+            </nav>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No terms set up for this academic session yet.
+            </p>
+          )}
+        </RevealItem>
 
-      {activeTermId && (
-        <ReportCardDownload
-          key={activeTermId}
-          enrollmentId={enrollmentId}
-          termId={activeTermId}
-        />
-      )}
+        {activeTermId && (
+          <RevealItem>
+            <ReportCardDownload
+              key={activeTermId}
+              enrollmentId={enrollmentId}
+              termId={activeTermId}
+            />
+          </RevealItem>
+        )}
+      </RevealGroup>
     </main>
   );
 }

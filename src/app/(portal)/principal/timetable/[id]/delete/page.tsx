@@ -1,5 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { deleteTimetableEntry } from "../../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
 
 export default async function DeleteTimetableEntryPage({
   params,
@@ -22,46 +30,47 @@ export default async function DeleteTimetableEntryPage({
 
   if (!entry) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Timetable entry not found.
       </p>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="space-y-4 rounded-xl border border-destructive/50 bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Delete this slot ({entry.start_time}–{entry.end_time} —{" "}
-          {entry.classes?.name} / {entry.subjects?.name})?
-        </h2>
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle className="text-destructive">
+              Delete this slot ({entry.start_time}–{entry.end_time} —{" "}
+              {entry.classes?.name} / {entry.subjects?.name})?
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Nothing else depends on a timetable slot.
+            </p>
 
-        <p className="text-sm text-muted-foreground">
-          Nothing else depends on a timetable slot.
-        </p>
-
-        <form action={deleteTimetableEntry} className="flex gap-3">
-          <input type="hidden" name="id" value={entry.id} />
-          <a
-            href="/principal/timetable"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Cancel
-          </a>
-          <button
-            type="submit"
-            className="rounded-md bg-destructive px-4 py-2 text-sm font-medium text-white transition-opacity disabled:opacity-50"
-          >
-            Delete anyway
-          </button>
-        </form>
-      </div>
-    </div>
+            <form action={deleteTimetableEntry} className="flex gap-3">
+              <input type="hidden" name="id" value={entry.id} />
+              <Button type="button" variant="outline" asChild>
+                <a href="/principal/timetable">Cancel</a>
+              </Button>
+              <Button type="submit" variant="destructive">
+                Delete anyway
+              </Button>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

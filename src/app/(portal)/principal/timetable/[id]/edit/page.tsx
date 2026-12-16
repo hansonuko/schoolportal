@@ -1,5 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { updateTimetableEntry } from "../../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const DAYS = [
   { value: 1, label: "Monday" },
@@ -28,7 +38,7 @@ export default async function EditTimetableEntryPage({
 
   if (!entry) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Timetable entry not found.
       </p>
     );
@@ -40,99 +50,94 @@ export default async function EditTimetableEntryPage({
     .eq("division_id", entry.division_id);
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <form
-        action={updateTimetableEntry}
-        className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Edit timetable slot
-        </h2>
-        <input type="hidden" name="id" value={entry.id} />
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Edit timetable slot</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form action={updateTimetableEntry} className="space-y-4">
+              <input type="hidden" name="id" value={entry.id} />
 
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Teacher — Class — Subject
-          </label>
-          <select
-            name="staff_assignment_id"
-            required
-            defaultValue={entry.staff_assignment_id}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {(staffAssignments ?? []).map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.profiles?.full_name} — {a.classes?.name} /{" "}
-                {a.subjects?.name}
-              </option>
-            ))}
-          </select>
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="staff_assignment_id">
+                  Teacher — Class — Subject
+                </Label>
+                <select
+                  id="staff_assignment_id"
+                  name="staff_assignment_id"
+                  required
+                  defaultValue={entry.staff_assignment_id}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {(staffAssignments ?? []).map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.profiles?.full_name} — {a.classes?.name} /{" "}
+                      {a.subjects?.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div>
-          <label className="block text-sm text-muted-foreground">Day</label>
-          <select
-            name="day_of_week"
-            required
-            defaultValue={entry.day_of_week}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {DAYS.map((d) => (
-              <option key={d.value} value={d.value}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="day_of_week">Day</Label>
+                <select
+                  id="day_of_week"
+                  name="day_of_week"
+                  required
+                  defaultValue={entry.day_of_week}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {DAYS.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div className="flex gap-4">
-          <div className="flex-1">
-            <label className="block text-sm text-muted-foreground">
-              Start time
-            </label>
-            <input
-              type="time"
-              name="start_time"
-              required
-              defaultValue={entry.start_time.slice(0, 5)}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
-          <div className="flex-1">
-            <label className="block text-sm text-muted-foreground">
-              End time
-            </label>
-            <input
-              type="time"
-              name="end_time"
-              required
-              defaultValue={entry.end_time.slice(0, 5)}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
-        </div>
+              <div className="flex gap-4">
+                <div className="flex-1 space-y-1.5">
+                  <Label htmlFor="start_time">Start time</Label>
+                  <Input
+                    id="start_time"
+                    type="time"
+                    name="start_time"
+                    required
+                    defaultValue={entry.start_time.slice(0, 5)}
+                  />
+                </div>
+                <div className="flex-1 space-y-1.5">
+                  <Label htmlFor="end_time">End time</Label>
+                  <Input
+                    id="end_time"
+                    type="time"
+                    name="end_time"
+                    required
+                    defaultValue={entry.end_time.slice(0, 5)}
+                  />
+                </div>
+              </div>
 
-        <div className="flex gap-3">
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Save
-          </button>
-          <a
-            href="/principal/timetable"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Cancel
-          </a>
-        </div>
-      </form>
-    </div>
+              <div className="flex gap-3">
+                <Button type="submit">Save</Button>
+                <Button type="button" variant="outline" asChild>
+                  <a href="/principal/timetable">Cancel</a>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

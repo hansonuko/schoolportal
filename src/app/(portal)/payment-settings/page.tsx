@@ -5,6 +5,16 @@ import {
   enableSplitPayments,
   saveSplitConfig,
 } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const SPLIT_FLAG_KEY = "paystack_split_payments";
 
@@ -36,81 +46,83 @@ export default async function PaymentSettingsPage({
   const splitEnabled = flag?.enabled ?? false;
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Paystack split payments
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Optional — only schools that want an automatic bursar/proprietor
-          revenue split need this. Everyone else can leave it off; payments
-          work the same either way.
-        </p>
-
-        <form action={splitEnabled ? disableSplitPayments : enableSplitPayments} className="mt-4">
-          <input type="hidden" name="schoolId" value={user.schoolId} />
-          <button
-            type="submit"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            {splitEnabled ? "Disable split payments" : "Enable split payments"}
-          </button>
-        </form>
-      </div>
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Paystack split payments</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Optional — only schools that want an automatic bursar/proprietor
+              revenue split need this. Everyone else can leave it off;
+              payments work the same either way.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <form
+              action={splitEnabled ? disableSplitPayments : enableSplitPayments}
+            >
+              <input type="hidden" name="schoolId" value={user.schoolId} />
+              <Button type="submit" variant="outline">
+                {splitEnabled ? "Disable split payments" : "Enable split payments"}
+              </Button>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
       {splitEnabled && (
-        <form
-          action={saveSplitConfig}
-          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-        >
-          <h2 className="font-display text-lg tracking-tight text-foreground">
-            Split configuration
-          </h2>
-          <input type="hidden" name="schoolId" value={user.schoolId} />
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Split configuration</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form action={saveSplitConfig} className="space-y-4">
+                <input type="hidden" name="schoolId" value={user.schoolId} />
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Paystack subaccount code
-            </label>
-            <input
-              name="subaccountCode"
-              required
-              defaultValue={splitConfig?.subaccount_code}
-              placeholder="ACCT_xxxxxxxx"
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="subaccountCode">
+                    Paystack subaccount code
+                  </Label>
+                  <Input
+                    id="subaccountCode"
+                    name="subaccountCode"
+                    required
+                    defaultValue={splitConfig?.subaccount_code}
+                    placeholder="ACCT_xxxxxxxx"
+                  />
+                </div>
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Split percentage to this subaccount
-            </label>
-            <input
-              name="splitPercentage"
-              type="number"
-              min="0"
-              max="100"
-              step="0.01"
-              required
-              defaultValue={splitConfig?.split_percentage}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="splitPercentage">
+                    Split percentage to this subaccount
+                  </Label>
+                  <Input
+                    id="splitPercentage"
+                    name="splitPercentage"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    required
+                    defaultValue={splitConfig?.split_percentage}
+                  />
+                </div>
 
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Save
-          </button>
-        </form>
+                <Button type="submit">Save</Button>
+              </form>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       )}
-    </div>
+    </RevealGroup>
   );
 }

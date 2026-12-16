@@ -3,6 +3,16 @@ import { resolveActiveDivisionId } from "@/lib/portal/active-division";
 import { createClient } from "@/lib/supabase/server";
 import { DivisionSwitcher } from "@/components/portal/division-switcher";
 import { createFeeStructure } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default async function FeeStructuresPage({
   searchParams,
@@ -49,155 +59,164 @@ export default async function FeeStructuresPage({
   const canCreate = classes?.length && terms?.length;
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
       {user.isSuperAdmin && (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-4 shadow-lg backdrop-blur-lg">
-          <span className="text-sm text-muted-foreground">Division:</span>
-          <DivisionSwitcher
-            divisions={divisions ?? []}
-            activeDivisionId={activeDivisionId}
-          />
-        </div>
+        <RevealItem>
+          <GlassCard className="flex-row items-center gap-3 px-6 py-4">
+            <span className="text-sm text-muted-foreground">Division:</span>
+            <DivisionSwitcher
+              divisions={divisions ?? []}
+              activeDivisionId={activeDivisionId}
+            />
+          </GlassCard>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Fee structures
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {feeStructures?.length ? (
-            feeStructures.map((fs) => {
-              const total = (fs.fee_structure_items ?? []).reduce(
-                (sum, item) => sum + Number(item.amount),
-                0,
-              );
-              return (
-                <li
-                  key={fs.id}
-                  className="flex items-center justify-between py-2 text-sm text-foreground"
-                >
-                  <span>
-                    {fs.name}{" "}
-                    <span className="text-muted-foreground">
-                      ({fs.classes?.name} — {fs.terms?.academic_sessions?.name}{" "}
-                      {fs.terms?.term_name}, ₦{total.toLocaleString()})
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <a
-                      href={`/bursar/fee-structures/${fs.id}/items`}
-                      className="text-brand-primary hover:underline"
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Fee structures</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {feeStructures?.length ? (
+                feeStructures.map((fs) => {
+                  const total = (fs.fee_structure_items ?? []).reduce(
+                    (sum, item) => sum + Number(item.amount),
+                    0,
+                  );
+                  return (
+                    <li
+                      key={fs.id}
+                      className="flex items-center justify-between py-2 text-sm text-foreground"
                     >
-                      Items
-                    </a>
-                    <a
-                      href={`/bursar/fee-structures/${fs.id}/overrides`}
-                      className="text-brand-primary hover:underline"
-                    >
-                      Overrides
-                    </a>
-                    <a
-                      href={`/bursar/fee-structures/${fs.id}/edit`}
-                      className="text-muted-foreground hover:text-brand-primary hover:underline"
-                    >
-                      Edit
-                    </a>
-                    <a
-                      href={`/bursar/fee-structures/${fs.id}/delete`}
-                      className="text-destructive hover:underline"
-                    >
-                      Delete
-                    </a>
-                  </span>
+                      <span>
+                        {fs.name}{" "}
+                        <span className="text-muted-foreground">
+                          ({fs.classes?.name} —{" "}
+                          {fs.terms?.academic_sessions?.name}{" "}
+                          {fs.terms?.term_name}, ₦{total.toLocaleString()})
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-3">
+                        <a
+                          href={`/bursar/fee-structures/${fs.id}/items`}
+                          className="text-brand-primary hover:underline"
+                        >
+                          Items
+                        </a>
+                        <a
+                          href={`/bursar/fee-structures/${fs.id}/overrides`}
+                          className="text-brand-primary hover:underline"
+                        >
+                          Overrides
+                        </a>
+                        <a
+                          href={`/bursar/fee-structures/${fs.id}/edit`}
+                          className="text-muted-foreground hover:text-brand-primary hover:underline"
+                        >
+                          Edit
+                        </a>
+                        <a
+                          href={`/bursar/fee-structures/${fs.id}/delete`}
+                          className="text-destructive hover:underline"
+                        >
+                          Delete
+                        </a>
+                      </span>
+                    </li>
+                  );
+                })
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No fee structures yet.
                 </li>
-              );
-            })
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No fee structures yet.
-            </li>
-          )}
-        </ul>
-      </div>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
       {canCreate ? (
-        <form
-          action={createFeeStructure}
-          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-        >
-          <h2 className="font-display text-lg tracking-tight text-foreground">
-            Add a fee structure
-          </h2>
-          <input type="hidden" name="schoolId" value={user.schoolId} />
-          <input type="hidden" name="divisionId" value={activeDivisionId} />
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Add a fee structure</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form action={createFeeStructure} className="space-y-4">
+                <input type="hidden" name="schoolId" value={user.schoolId} />
+                <input
+                  type="hidden"
+                  name="divisionId"
+                  value={activeDivisionId}
+                />
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Name
-            </label>
-            <input
-              name="name"
-              required
-              placeholder="Primary 1 First Term Fees"
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="name">Name</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    required
+                    placeholder="Primary 1 First Term Fees"
+                  />
+                </div>
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Class
-            </label>
-            <select
-              name="classId"
-              required
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            >
-              {(classes ?? []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="classId">Class</Label>
+                  <select
+                    id="classId"
+                    name="classId"
+                    required
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                  >
+                    {(classes ?? []).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Term
-            </label>
-            <select
-              name="termId"
-              required
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            >
-              {(terms ?? []).map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.academic_sessions?.name} — {t.term_name}
-                  {t.is_current ? " (current)" : ""}
-                </option>
-              ))}
-            </select>
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="termId">Term</Label>
+                  <select
+                    id="termId"
+                    name="termId"
+                    required
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                  >
+                    {(terms ?? []).map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.academic_sessions?.name} — {t.term_name}
+                        {t.is_current ? " (current)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Add
-          </button>
-        </form>
+                <Button type="submit">Add</Button>
+              </form>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {activeDivisionId
-            ? "Add at least one class and term before creating a fee structure."
-            : "No division available."}
-        </p>
+        <RevealItem>
+          <p className="text-sm text-muted-foreground">
+            {activeDivisionId
+              ? "Add at least one class and term before creating a fee structure."
+              : "No division available."}
+          </p>
+        </RevealItem>
       )}
-    </div>
+    </RevealGroup>
   );
 }

@@ -1,5 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { grantFeeOverride, revokeFeeOverride } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default async function FeeOverridesPage({
   params,
@@ -20,7 +30,7 @@ export default async function FeeOverridesPage({
 
   if (!feeStructure) {
     return (
-      <p className="text-sm text-muted-foreground">Fee structure not found.</p>
+      <p className="p-8 text-sm text-muted-foreground">Fee structure not found.</p>
     );
   }
 
@@ -46,125 +56,132 @@ export default async function FeeOverridesPage({
   );
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Per-student overrides — {feeStructure.name}
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {overrides?.length ? (
-            overrides.map((o) => (
-              <li
-                key={o.id}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>
-                  {o.student_class_enrollments?.profiles?.full_name} — ₦
-                  {Number(o.adjusted_total).toLocaleString()}
-                  {o.reason ? (
-                    <span className="text-muted-foreground"> ({o.reason})</span>
-                  ) : null}
-                </span>
-                <form action={revokeFeeOverride}>
-                  <input type="hidden" name="feeStructureId" value={id} />
-                  <input type="hidden" name="overrideId" value={o.id} />
-                  <button
-                    type="submit"
-                    className="text-destructive hover:underline"
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Per-student overrides — {feeStructure.name}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {overrides?.length ? (
+                overrides.map((o) => (
+                  <li
+                    key={o.id}
+                    className="flex items-center justify-between py-2 text-sm text-foreground"
                   >
-                    Revoke
-                  </button>
-                </form>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No overrides yet.
-            </li>
-          )}
-        </ul>
-      </div>
+                    <span>
+                      {o.student_class_enrollments?.profiles?.full_name} — ₦
+                      {Number(o.adjusted_total).toLocaleString()}
+                      {o.reason ? (
+                        <span className="text-muted-foreground"> ({o.reason})</span>
+                      ) : null}
+                    </span>
+                    <form action={revokeFeeOverride}>
+                      <input type="hidden" name="feeStructureId" value={id} />
+                      <input type="hidden" name="overrideId" value={o.id} />
+                      <button
+                        type="submit"
+                        className="text-destructive hover:underline"
+                      >
+                        Revoke
+                      </button>
+                    </form>
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No overrides yet.
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
       {availableEnrollments.length > 0 ? (
-        <form
-          action={grantFeeOverride}
-          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-        >
-          <h2 className="font-display text-lg tracking-tight text-foreground">
-            Grant an override
-          </h2>
-          <input type="hidden" name="schoolId" value={feeStructure.school_id} />
-          <input type="hidden" name="divisionId" value={feeStructure.division_id} />
-          <input type="hidden" name="feeStructureId" value={id} />
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Grant an override</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form action={grantFeeOverride} className="space-y-4">
+                <input type="hidden" name="schoolId" value={feeStructure.school_id} />
+                <input
+                  type="hidden"
+                  name="divisionId"
+                  value={feeStructure.division_id}
+                />
+                <input type="hidden" name="feeStructureId" value={id} />
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Student
-            </label>
-            <select
-              name="enrollmentId"
-              required
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            >
-              {availableEnrollments.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.profiles?.full_name}
-                </option>
-              ))}
-            </select>
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="enrollmentId">Student</Label>
+                  <select
+                    id="enrollmentId"
+                    name="enrollmentId"
+                    required
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                  >
+                    {availableEnrollments.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.profiles?.full_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Adjusted total owed (₦)
-            </label>
-            <input
-              name="adjustedTotal"
-              type="number"
-              min="0"
-              step="0.01"
-              required
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="adjustedTotal">Adjusted total owed (₦)</Label>
+                  <Input
+                    id="adjustedTotal"
+                    name="adjustedTotal"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Reason (optional)
-            </label>
-            <input
-              name="reason"
-              placeholder="Staff ward discount"
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reason">Reason (optional)</Label>
+                  <Input
+                    id="reason"
+                    name="reason"
+                    placeholder="Staff ward discount"
+                  />
+                </div>
 
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Grant
-          </button>
-        </form>
+                <Button type="submit">Grant</Button>
+              </form>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          No students available for an override (either none enrolled this
-          session, or all already have one).
-        </p>
+        <RevealItem>
+          <p className="text-sm text-muted-foreground">
+            No students available for an override (either none enrolled this
+            session, or all already have one).
+          </p>
+        </RevealItem>
       )}
 
-      <a
-        href="/bursar/fee-structures"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to fee structures
-      </a>
-    </div>
+      <RevealItem>
+        <a
+          href="/bursar/fee-structures"
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+        >
+          ← Back to fee structures
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

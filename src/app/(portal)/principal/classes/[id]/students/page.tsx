@@ -1,5 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { createEnrollment, notifyResultRelease } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 const STREAMS = [
   { value: "", label: "— none —" },
@@ -26,7 +35,7 @@ export default async function ClassStudentsPage({
     .single();
 
   if (!klass) {
-    return <p className="text-sm text-muted-foreground">Class not found.</p>;
+    return <p className="p-8 text-sm text-muted-foreground">Class not found.</p>;
   }
 
   const isSecondary = klass.divisions?.division_type === "secondary";
@@ -68,166 +77,177 @@ export default async function ClassStudentsPage({
   const canEnroll = sessions?.length && availableStudents.length > 0;
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
       {sent === "result_release" && (
-        <p className="rounded-md border border-brand-primary bg-brand-primary/10 px-3 py-2 text-sm text-brand-primary">
-          Result-release email sent.
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-brand-primary bg-brand-primary/10 px-3 py-2 text-sm text-brand-primary">
+            Result-release email sent.
+          </p>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Students in {klass.name}
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {roster?.length ? (
-            roster.map((r) => (
-              <li
-                key={r.id}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>
-                  {r.profiles?.full_name}{" "}
-                  <span className="text-muted-foreground">
-                    ({r.academic_sessions?.name}
-                    {r.stream ? `, ${r.stream}` : ""})
-                  </span>
-                </span>
-                <span className="flex items-center gap-3">
-                  <a
-                    href={`/report-card/${r.id}`}
-                    className="text-brand-primary hover:underline"
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Students in {klass.name}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {roster?.length ? (
+                roster.map((r) => (
+                  <li
+                    key={r.id}
+                    className="flex items-center justify-between py-2 text-sm text-foreground"
                   >
-                    Report card
-                  </a>
-                  <form action={notifyResultRelease} className="inline">
-                    <input type="hidden" name="enrollmentId" value={r.id} />
-                    <input type="hidden" name="classId" value={id} />
-                    <button
-                      type="submit"
-                      className="text-muted-foreground hover:text-brand-primary hover:underline"
-                    >
-                      Notify result released
-                    </button>
-                  </form>
-                  <a
-                    href={`/principal/classes/${id}/students/${r.id}/edit`}
-                    className="text-muted-foreground hover:text-brand-primary hover:underline"
-                  >
-                    Edit
-                  </a>
-                  <a
-                    href={`/principal/classes/${id}/students/${r.id}/delete`}
-                    className="text-destructive hover:underline"
-                  >
-                    Remove
-                  </a>
-                </span>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No students enrolled yet.
-            </li>
-          )}
-        </ul>
-      </div>
+                    <span>
+                      {r.profiles?.full_name}{" "}
+                      <span className="text-muted-foreground">
+                        ({r.academic_sessions?.name}
+                        {r.stream ? `, ${r.stream}` : ""})
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-3">
+                      <a
+                        href={`/report-card/${r.id}`}
+                        className="text-brand-primary hover:underline"
+                      >
+                        Report card
+                      </a>
+                      <form action={notifyResultRelease} className="inline">
+                        <input type="hidden" name="enrollmentId" value={r.id} />
+                        <input type="hidden" name="classId" value={id} />
+                        <button
+                          type="submit"
+                          className="text-muted-foreground hover:text-brand-primary hover:underline"
+                        >
+                          Notify result released
+                        </button>
+                      </form>
+                      <a
+                        href={`/principal/classes/${id}/students/${r.id}/edit`}
+                        className="text-muted-foreground hover:text-brand-primary hover:underline"
+                      >
+                        Edit
+                      </a>
+                      <a
+                        href={`/principal/classes/${id}/students/${r.id}/delete`}
+                        className="text-destructive hover:underline"
+                      >
+                        Remove
+                      </a>
+                    </span>
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No students enrolled yet.
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
       {sessions?.length && !canEnroll && (
-        <p className="text-sm text-muted-foreground">
-          No students in this division are available to enroll this session
-          (either none exist yet, or all are already enrolled somewhere this
-          session).
-        </p>
+        <RevealItem>
+          <p className="text-sm text-muted-foreground">
+            No students in this division are available to enroll this session
+            (either none exist yet, or all are already enrolled somewhere this
+            session).
+          </p>
+        </RevealItem>
       )}
 
       {canEnroll ? (
-        <form
-          action={createEnrollment}
-          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-        >
-          <h2 className="font-display text-lg tracking-tight text-foreground">
-            Enroll a student
-          </h2>
-          <input type="hidden" name="schoolId" value={klass.school_id} />
-          <input type="hidden" name="divisionId" value={klass.division_id} />
-          <input type="hidden" name="classId" value={id} />
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Enroll a student</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form action={createEnrollment} className="space-y-4">
+                <input type="hidden" name="schoolId" value={klass.school_id} />
+                <input
+                  type="hidden"
+                  name="divisionId"
+                  value={klass.division_id}
+                />
+                <input type="hidden" name="classId" value={id} />
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Student
-            </label>
-            <select
-              name="profile_id"
-              required
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            >
-              {availableStudents.map((s) => (
-                <option key={s.profile_id} value={s.profile_id}>
-                  {s.profiles?.full_name}
-                </option>
-              ))}
-            </select>
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="profile_id">Student</Label>
+                  <select
+                    id="profile_id"
+                    name="profile_id"
+                    required
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                  >
+                    {availableStudents.map((s) => (
+                      <option key={s.profile_id} value={s.profile_id}>
+                        {s.profiles?.full_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Academic session
-            </label>
-            <select
-              name="academic_session_id"
-              required
-              defaultValue={currentSessionId}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            >
-              {(sessions ?? []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                  {s.is_current ? " (current)" : ""}
-                </option>
-              ))}
-            </select>
-          </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="academic_session_id">Academic session</Label>
+                  <select
+                    id="academic_session_id"
+                    name="academic_session_id"
+                    required
+                    defaultValue={currentSessionId}
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                  >
+                    {(sessions ?? []).map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                        {s.is_current ? " (current)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-          {isSecondary && (
-            <div>
-              <label className="block text-sm text-muted-foreground">
-                Stream (Senior Secondary only)
-              </label>
-              <select
-                name="stream"
-                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-              >
-                {STREAMS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+                {isSecondary && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="stream">Stream (Senior Secondary only)</Label>
+                    <select
+                      id="stream"
+                      name="stream"
+                      className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                    >
+                      {STREAMS.map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Enroll
-          </button>
-        </form>
+                <Button type="submit">Enroll</Button>
+              </form>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       ) : null}
 
-      <a
-        href="/principal/classes"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to classes
-      </a>
-    </div>
+      <RevealItem>
+        <a
+          href="/principal/classes"
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+        >
+          ← Back to classes
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

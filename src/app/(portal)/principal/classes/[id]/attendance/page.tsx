@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { GlassCard, CardContent } from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 const STATUS_ABBREV: Record<string, string> = {
   present: "P",
@@ -25,7 +27,7 @@ export default async function ClassAttendanceRegisterPage({
     .single();
 
   if (!klass) {
-    return <p className="text-sm text-muted-foreground">Class not found.</p>;
+    return <p className="p-8 text-sm text-muted-foreground">Class not found.</p>;
   }
 
   const { data: sessions } = await supabase
@@ -78,8 +80,8 @@ export default async function ClassAttendanceRegisterPage({
   );
 
   return (
-    <div className="space-y-6">
-      <div>
+    <RevealGroup className="space-y-6 p-8">
+      <RevealItem>
         <h2 className="font-display text-lg tracking-tight text-foreground">
           {klass.name} — attendance register
         </h2>
@@ -105,55 +107,64 @@ export default async function ClassAttendanceRegisterPage({
             No terms set up for this academic session yet.
           </p>
         )}
-      </div>
+      </RevealItem>
 
-      <div className="overflow-x-auto rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        {roster?.length && dates.length ? (
-          <table className="text-sm">
-            <thead>
-              <tr className="text-left text-muted-foreground">
-                <th className="pb-2 pr-4">Student</th>
-                {dates.map((d) => (
-                  <th key={d} className="pb-2 px-2 text-center">
-                    {d}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {roster.map((r) => (
-                <tr key={r.id}>
-                  <td className="py-2 pr-4 text-foreground">
-                    {r.profiles?.full_name}
-                  </td>
-                  {dates.map((d) => {
-                    const status = statusByEnrollmentAndDate.get(`${r.id}:${d}`);
-                    return (
-                      <td
-                        key={d}
-                        className="py-2 px-2 text-center text-foreground"
-                      >
-                        {status ? STATUS_ABBREV[status] : "—"}
+      <RevealItem>
+        <GlassCard className="overflow-x-auto">
+          <CardContent>
+            {roster?.length && dates.length ? (
+              <table className="text-sm">
+                <thead>
+                  <tr className="text-left text-muted-foreground">
+                    <th className="pb-2 pr-4">Student</th>
+                    {dates.map((d) => (
+                      <th key={d} className="pb-2 px-2 text-center">
+                        {d}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {roster.map((r) => (
+                    <tr key={r.id}>
+                      <td className="py-2 pr-4 text-foreground">
+                        {r.profiles?.full_name}
                       </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            No attendance has been recorded for this class in this term yet.
-          </p>
-        )}
-      </div>
+                      {dates.map((d) => {
+                        const status = statusByEnrollmentAndDate.get(
+                          `${r.id}:${d}`,
+                        );
+                        return (
+                          <td
+                            key={d}
+                            className="py-2 px-2 text-center text-foreground"
+                          >
+                            {status ? STATUS_ABBREV[status] : "—"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No attendance has been recorded for this class in this term
+                yet.
+              </p>
+            )}
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
-      <a
-        href="/principal/classes"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to classes
-      </a>
-    </div>
+      <RevealItem>
+        <a
+          href="/principal/classes"
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+        >
+          ← Back to classes
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

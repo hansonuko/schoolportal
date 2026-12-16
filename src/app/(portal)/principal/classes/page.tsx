@@ -3,6 +3,16 @@ import { resolveActiveDivisionId } from "@/lib/portal/active-division";
 import { createClient } from "@/lib/supabase/server";
 import { DivisionSwitcher } from "@/components/portal/division-switcher";
 import { createClass } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default async function ClassesPage({
   searchParams,
@@ -34,120 +44,121 @@ export default async function ClassesPage({
     : { data: null };
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {user.isSuperAdmin && (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-4 shadow-lg backdrop-blur-lg">
-          <span className="text-sm text-muted-foreground">Division:</span>
-          <DivisionSwitcher
-            divisions={divisions ?? []}
-            activeDivisionId={activeDivisionId}
-          />
-        </div>
+        <RevealItem>
+          <GlassCard className="flex-row items-center gap-3 px-6 py-4">
+            <span className="text-sm text-muted-foreground">Division:</span>
+            <DivisionSwitcher
+              divisions={divisions ?? []}
+              activeDivisionId={activeDivisionId}
+            />
+          </GlassCard>
+        </RevealItem>
       )}
 
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Classes
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {classes?.length ? (
-            classes.map((c) => (
-              <li
-                key={c.id}
-                className="flex items-center justify-between py-2 text-sm"
-              >
-                <span className="text-foreground">{c.name}</span>
-                <span className="flex items-center gap-3">
-                  <span className="text-muted-foreground">
-                    Level {c.class_level}
-                  </span>
-                  <a
-                    href={`/principal/classes/${c.id}/subjects`}
-                    className="text-brand-primary hover:underline"
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Classes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {classes?.length ? (
+                classes.map((c) => (
+                  <li
+                    key={c.id}
+                    className="flex items-center justify-between py-2 text-sm"
                   >
-                    Subjects
-                  </a>
-                  <a
-                    href={`/principal/classes/${c.id}/students`}
-                    className="text-brand-primary hover:underline"
-                  >
-                    Students
-                  </a>
-                  <a
-                    href={`/principal/classes/${c.id}/attendance`}
-                    className="text-brand-primary hover:underline"
-                  >
-                    Attendance
-                  </a>
-                  <a
-                    href={`/principal/classes/${c.id}/edit`}
-                    className="text-brand-primary hover:underline"
-                  >
-                    Edit
-                  </a>
-                  <a
-                    href={`/principal/classes/${c.id}/delete`}
-                    className="text-destructive hover:underline"
-                  >
-                    Delete
-                  </a>
-                </span>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No classes yet.
-            </li>
-          )}
-        </ul>
-      </div>
+                    <span className="text-foreground">{c.name}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="text-muted-foreground">
+                        Level {c.class_level}
+                      </span>
+                      <a
+                        href={`/principal/classes/${c.id}/subjects`}
+                        className="text-brand-primary hover:underline"
+                      >
+                        Subjects
+                      </a>
+                      <a
+                        href={`/principal/classes/${c.id}/students`}
+                        className="text-brand-primary hover:underline"
+                      >
+                        Students
+                      </a>
+                      <a
+                        href={`/principal/classes/${c.id}/attendance`}
+                        className="text-brand-primary hover:underline"
+                      >
+                        Attendance
+                      </a>
+                      <a
+                        href={`/principal/classes/${c.id}/edit`}
+                        className="text-brand-primary hover:underline"
+                      >
+                        Edit
+                      </a>
+                      <a
+                        href={`/principal/classes/${c.id}/delete`}
+                        className="text-destructive hover:underline"
+                      >
+                        Delete
+                      </a>
+                    </span>
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No classes yet.
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
       {activeDivisionId && (
-        <form
-          action={createClass}
-          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-        >
-          <h2 className="font-display text-lg tracking-tight text-foreground">
-            Add a class
-          </h2>
-          <input type="hidden" name="schoolId" value={user.schoolId} />
-          <input type="hidden" name="divisionId" value={activeDivisionId} />
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Name
-            </label>
-            <input
-              name="name"
-              required
-              placeholder="Primary 2"
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-muted-foreground">
-              Class level (ordering)
-            </label>
-            <input
-              name="class_level"
-              type="number"
-              required
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-            />
-          </div>
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Add class
-          </button>
-        </form>
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Add a class</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form action={createClass} className="space-y-4">
+                <input type="hidden" name="schoolId" value={user.schoolId} />
+                <input
+                  type="hidden"
+                  name="divisionId"
+                  value={activeDivisionId}
+                />
+                <div className="space-y-1.5">
+                  <Label htmlFor="name">Name</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    required
+                    placeholder="Primary 2"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="class_level">Class level (ordering)</Label>
+                  <Input id="class_level" name="class_level" type="number" required />
+                </div>
+                <Button type="submit">Add class</Button>
+              </form>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       )}
-    </div>
+    </RevealGroup>
   );
 }

@@ -1,6 +1,15 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { promoteStudents } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 export default async function PromotionsPage({
   searchParams,
@@ -21,7 +30,7 @@ export default async function PromotionsPage({
 
   if (school?.operating_mode !== "dual") {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         This install is not in dual mode — there&apos;s no Secondary division
         for Primary 6 pupils to promote into.
       </p>
@@ -42,7 +51,7 @@ export default async function PromotionsPage({
 
   if (!nurseryPrimaryDivisionId || !secondaryDivisionId) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Both a Nursery &amp; Primary and a Secondary division are required
         for this handoff.
       </p>
@@ -75,7 +84,7 @@ export default async function PromotionsPage({
 
   if (!primarySix || !jss1) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Both divisions need at least one class before promotions can run.
       </p>
     );
@@ -108,150 +117,153 @@ export default async function PromotionsPage({
   );
 
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        Promotes {primarySix.name} pupils (Nursery &amp; Primary) into{" "}
-        {jss1.name} (Secondary) — an audited, one-way transfer. Existing{" "}
-        {primarySix.name} enrollment records are kept for historical report
-        cards; this creates a new enrollment in the destination class and
-        session.
-      </p>
+    <RevealGroup className="space-y-6 p-8">
+      <RevealItem>
+        <p className="text-sm text-muted-foreground">
+          Promotes {primarySix.name} pupils (Nursery &amp; Primary) into{" "}
+          {jss1.name} (Secondary) — an audited, one-way transfer. Existing{" "}
+          {primarySix.name} enrollment records are kept for historical report
+          cards; this creates a new enrollment in the destination class and
+          session.
+        </p>
+      </RevealItem>
 
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            From session ({primarySix.name})
-          </label>
-          <select
-            name="from"
-            defaultValue={selectedFrom}
-            className="mt-1 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {(sessions ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-                {s.is_current ? " (current)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+      <RevealItem>
+        <GlassCard>
+          <CardContent>
+            <form method="get" className="flex flex-wrap items-end gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="from">From session ({primarySix.name})</Label>
+                <select
+                  id="from"
+                  name="from"
+                  defaultValue={selectedFrom}
+                  className="mt-1 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {(sessions ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                      {s.is_current ? " (current)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            To session ({jss1.name})
-          </label>
-          <select
-            name="to"
-            defaultValue={selectedTo}
-            className="mt-1 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            <option value="">— choose —</option>
-            {(sessions ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-                {s.is_current ? " (current)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="to">To session ({jss1.name})</Label>
+                <select
+                  id="to"
+                  name="to"
+                  defaultValue={selectedTo}
+                  className="mt-1 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  <option value="">— choose —</option>
+                  {(sessions ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                      {s.is_current ? " (current)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <button
-          type="submit"
-          className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-        >
-          Load roster
-        </button>
-      </form>
+              <Button type="submit">Load roster</Button>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
       {selectedFrom && selectedTo && selectedFrom === selectedTo && (
-        <p className="text-sm text-destructive">
-          From and To sessions must be different.
-        </p>
+        <RevealItem>
+          <p className="text-sm text-destructive">
+            From and To sessions must be different.
+          </p>
+        </RevealItem>
       )}
 
       {selectedFrom && selectedTo && selectedFrom !== selectedTo && (
-        <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-          <h2 className="font-display text-lg tracking-tight text-foreground">
-            {primarySix.name} roster
-          </h2>
-          {roster?.length ? (
-            <form action={promoteStudents} className="mt-3 space-y-4">
-              <input type="hidden" name="school_id" value={user.schoolId} />
-              <input
-                type="hidden"
-                name="to_division_id"
-                value={secondaryDivisionId}
-              />
-              <input type="hidden" name="to_class_id" value={jss1.id} />
-              <input
-                type="hidden"
-                name="from_academic_session_id"
-                value={selectedFrom}
-              />
-              <input
-                type="hidden"
-                name="to_academic_session_id"
-                value={selectedTo}
-              />
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>{primarySix.name} roster</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {roster?.length ? (
+                <form action={promoteStudents} className="space-y-4">
+                  <input type="hidden" name="school_id" value={user.schoolId} />
+                  <input
+                    type="hidden"
+                    name="to_division_id"
+                    value={secondaryDivisionId}
+                  />
+                  <input type="hidden" name="to_class_id" value={jss1.id} />
+                  <input
+                    type="hidden"
+                    name="from_academic_session_id"
+                    value={selectedFrom}
+                  />
+                  <input
+                    type="hidden"
+                    name="to_academic_session_id"
+                    value={selectedTo}
+                  />
 
-              <ul className="divide-y divide-border">
-                {roster.map((r) => {
-                  const promotedAt = promotedByEnrollment.get(r.id);
-                  return (
-                    <li
-                      key={r.id}
-                      className="flex items-center gap-3 py-2 text-sm text-foreground"
-                    >
-                      {promotedAt ? (
-                        <span className="text-muted-foreground">
-                          {r.profiles?.full_name} — already promoted (
-                          {new Date(promotedAt).toLocaleDateString()})
-                        </span>
-                      ) : (
-                        <label className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            name="enrollment_ids"
-                            value={r.id}
-                            defaultChecked
-                          />
-                          {r.profiles?.full_name}
-                        </label>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+                  <ul className="divide-y divide-border">
+                    {roster.map((r) => {
+                      const promotedAt = promotedByEnrollment.get(r.id);
+                      return (
+                        <li
+                          key={r.id}
+                          className="flex items-center gap-3 py-2 text-sm text-foreground"
+                        >
+                          {promotedAt ? (
+                            <span className="text-muted-foreground">
+                              {r.profiles?.full_name} — already promoted (
+                              {new Date(promotedAt).toLocaleDateString()})
+                            </span>
+                          ) : (
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                name="enrollment_ids"
+                                value={r.id}
+                                defaultChecked
+                              />
+                              {r.profiles?.full_name}
+                            </label>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
 
-              {pendingRoster.length > 0 ? (
-                <button
-                  type="submit"
-                  className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-                >
-                  Promote selected to {jss1.name}
-                </button>
+                  {pendingRoster.length > 0 ? (
+                    <Button type="submit">
+                      Promote selected to {jss1.name}
+                    </Button>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Every pupil in this roster has already been promoted.
+                    </p>
+                  )}
+                </form>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Every pupil in this roster has already been promoted.
+                  No pupils enrolled in {primarySix.name} for this session.
                 </p>
               )}
-            </form>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
-              No pupils enrolled in {primarySix.name} for this session.
-            </p>
-          )}
-        </div>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       )}
-    </div>
+    </RevealGroup>
   );
 }

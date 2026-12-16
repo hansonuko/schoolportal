@@ -1,5 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { addClassSubject, removeClassSubject } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
 
 export default async function ClassSubjectsPage({
   params,
@@ -19,7 +27,7 @@ export default async function ClassSubjectsPage({
     .single();
 
   if (!klass) {
-    return <p className="text-sm text-muted-foreground">Class not found.</p>;
+    return <p className="p-8 text-sm text-muted-foreground">Class not found.</p>;
   }
 
   const [{ data: linked }, { data: allSubjects }] = await Promise.all([
@@ -42,86 +50,96 @@ export default async function ClassSubjectsPage({
   );
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Subjects offered by {klass.name}
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {linked?.length ? (
-            linked.map((l) => (
-              <li
-                key={l.id}
-                className="flex items-center justify-between py-2 text-sm"
-              >
-                <span className="text-foreground">
-                  {l.subjects?.name}
-                  {l.subjects?.code ? ` (${l.subjects.code})` : ""}
-                </span>
-                <form action={removeClassSubject}>
-                  <input type="hidden" name="id" value={l.id} />
-                  <input type="hidden" name="classId" value={id} />
-                  <button
-                    type="submit"
-                    className="text-destructive hover:underline"
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Subjects offered by {klass.name}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {linked?.length ? (
+                linked.map((l) => (
+                  <li
+                    key={l.id}
+                    className="flex items-center justify-between py-2 text-sm"
                   >
-                    Remove
-                  </button>
-                </form>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No subjects linked yet.
-            </li>
-          )}
-        </ul>
-      </div>
+                    <span className="text-foreground">
+                      {l.subjects?.name}
+                      {l.subjects?.code ? ` (${l.subjects.code})` : ""}
+                    </span>
+                    <form action={removeClassSubject}>
+                      <input type="hidden" name="id" value={l.id} />
+                      <input type="hidden" name="classId" value={id} />
+                      <button
+                        type="submit"
+                        className="text-destructive hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </form>
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No subjects linked yet.
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
       {available.length > 0 && (
-        <form
-          action={addClassSubject}
-          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-        >
-          <h2 className="font-display text-lg tracking-tight text-foreground">
-            Add a subject
-          </h2>
-          <input type="hidden" name="schoolId" value={klass.school_id} />
-          <input type="hidden" name="divisionId" value={klass.division_id} />
-          <input type="hidden" name="classId" value={id} />
-          <select
-            name="subject_id"
-            required
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          >
-            {available.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-                {s.code ? ` (${s.code})` : ""}
-              </option>
-            ))}
-          </select>
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Add
-          </button>
-        </form>
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Add a subject</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form action={addClassSubject} className="space-y-4">
+                <input type="hidden" name="schoolId" value={klass.school_id} />
+                <input
+                  type="hidden"
+                  name="divisionId"
+                  value={klass.division_id}
+                />
+                <input type="hidden" name="classId" value={id} />
+                <select
+                  name="subject_id"
+                  required
+                  className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
+                >
+                  {available.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                      {s.code ? ` (${s.code})` : ""}
+                    </option>
+                  ))}
+                </select>
+                <Button type="submit">Add</Button>
+              </form>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       )}
 
-      <a
-        href="/principal/classes"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to classes
-      </a>
-    </div>
+      <RevealItem>
+        <a
+          href="/principal/classes"
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+        >
+          ← Back to classes
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

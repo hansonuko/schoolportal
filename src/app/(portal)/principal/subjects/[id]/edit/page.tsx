@@ -1,5 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { updateSubject } from "../../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default async function EditSubjectPage({
   params,
@@ -20,69 +30,60 @@ export default async function EditSubjectPage({
 
   if (!subject) {
     return (
-      <p className="text-sm text-muted-foreground">Subject not found.</p>
+      <p className="p-8 text-sm text-muted-foreground">Subject not found.</p>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <form
-        action={updateSubject}
-        className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Edit subject
-        </h2>
-        <input type="hidden" name="id" value={subject.id} />
-        <div>
-          <label className="block text-sm text-muted-foreground">Name</label>
-          <input
-            name="name"
-            required
-            defaultValue={subject.name}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Code (optional)
-          </label>
-          <input
-            name="code"
-            defaultValue={subject.code ?? ""}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          />
-        </div>
-        <label className="flex items-center gap-2 text-sm text-foreground">
-          <input
-            type="checkbox"
-            name="is_core"
-            defaultChecked={subject.is_core}
-            className="rounded border-border"
-          />
-          Core subject
-        </label>
-        <div className="flex gap-3">
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Save
-          </button>
-          <a
-            href="/principal/subjects"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Cancel
-          </a>
-        </div>
-      </form>
-    </div>
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Edit subject</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form action={updateSubject} className="space-y-4">
+              <input type="hidden" name="id" value={subject.id} />
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  required
+                  defaultValue={subject.name}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="code">Code (optional)</Label>
+                <Input id="code" name="code" defaultValue={subject.code ?? ""} />
+              </div>
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  name="is_core"
+                  defaultChecked={subject.is_core}
+                  className="rounded border-border"
+                />
+                Core subject
+              </label>
+              <div className="flex gap-3">
+                <Button type="submit">Save</Button>
+                <Button type="button" variant="outline" asChild>
+                  <a href="/principal/subjects">Cancel</a>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

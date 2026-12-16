@@ -1,5 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { addFeeItem, removeFeeItem } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default async function FeeStructureItemsPage({
   params,
@@ -20,7 +30,7 @@ export default async function FeeStructureItemsPage({
 
   if (!feeStructure) {
     return (
-      <p className="text-sm text-muted-foreground">Fee structure not found.</p>
+      <p className="p-8 text-sm text-muted-foreground">Fee structure not found.</p>
     );
   }
 
@@ -33,101 +43,104 @@ export default async function FeeStructureItemsPage({
   const total = (items ?? []).reduce((sum, item) => sum + Number(item.amount), 0);
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Items — {feeStructure.name}
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {items?.length ? (
-            items.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>
-                  {item.name} — ₦{Number(item.amount).toLocaleString()}
-                </span>
-                <form action={removeFeeItem}>
-                  <input type="hidden" name="feeStructureId" value={id} />
-                  <input type="hidden" name="itemId" value={item.id} />
-                  <button
-                    type="submit"
-                    className="text-destructive hover:underline"
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Items — {feeStructure.name}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {items?.length ? (
+                items.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between py-2 text-sm text-foreground"
                   >
-                    Remove
-                  </button>
-                </form>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No items yet.
-            </li>
-          )}
-        </ul>
-        {items?.length ? (
-          <p className="mt-3 text-sm font-medium text-foreground">
-            Total: ₦{total.toLocaleString()}
-          </p>
-        ) : null}
-      </div>
+                    <span>
+                      {item.name} — ₦{Number(item.amount).toLocaleString()}
+                    </span>
+                    <form action={removeFeeItem}>
+                      <input type="hidden" name="feeStructureId" value={id} />
+                      <input type="hidden" name="itemId" value={item.id} />
+                      <button
+                        type="submit"
+                        className="text-destructive hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </form>
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No items yet.
+                </li>
+              )}
+            </ul>
+            {items?.length ? (
+              <p className="mt-3 text-sm font-medium text-foreground">
+                Total: ₦{total.toLocaleString()}
+              </p>
+            ) : null}
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
-      <form
-        action={addFeeItem}
-        className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Add an item
-        </h2>
-        <input type="hidden" name="schoolId" value={feeStructure.school_id} />
-        <input type="hidden" name="divisionId" value={feeStructure.division_id} />
-        <input type="hidden" name="feeStructureId" value={id} />
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Add an item</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form action={addFeeItem} className="space-y-4">
+              <input type="hidden" name="schoolId" value={feeStructure.school_id} />
+              <input
+                type="hidden"
+                name="divisionId"
+                value={feeStructure.division_id}
+              />
+              <input type="hidden" name="feeStructureId" value={id} />
 
-        <div>
-          <label className="block text-sm text-muted-foreground">Name</label>
-          <input
-            name="name"
-            required
-            placeholder="Tuition"
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          />
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" name="name" required placeholder="Tuition" />
+              </div>
 
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Amount (₦)
-          </label>
-          <input
-            name="amount"
-            type="number"
-            min="0"
-            step="0.01"
-            required
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          />
-        </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="amount">Amount (₦)</Label>
+                <Input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
 
-        <button
-          type="submit"
-          className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
+              <Button type="submit">Add</Button>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+
+      <RevealItem>
+        <a
+          href="/bursar/fee-structures"
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
         >
-          Add
-        </button>
-      </form>
-
-      <a
-        href="/bursar/fee-structures"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to fee structures
-      </a>
-    </div>
+          ← Back to fee structures
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

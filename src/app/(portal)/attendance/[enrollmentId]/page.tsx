@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { GlassCard, CardContent } from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function AttendanceLogPage({
   params,
@@ -48,66 +50,76 @@ export default async function AttendanceLogPage({
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <div>
-        <h1 className="font-display text-3xl tracking-tight text-foreground">
-          Attendance Log
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {enrollment.profiles?.full_name} — {enrollment.classes?.name}
-        </p>
-      </div>
+      <RevealGroup className="space-y-6">
+        <RevealItem>
+          <h1 className="font-display text-3xl tracking-tight text-foreground">
+            Attendance Log
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {enrollment.profiles?.full_name} — {enrollment.classes?.name}
+          </p>
+        </RevealItem>
 
-      {terms?.length ? (
-        <nav className="flex flex-wrap gap-3 text-sm">
-          {terms.map((t) => (
-            <a
-              key={t.id}
-              href={`/attendance/${enrollmentId}?term=${t.id}`}
-              className={
-                t.id === activeTermId
-                  ? "font-medium text-brand-primary"
-                  : "text-muted-foreground hover:text-brand-primary"
-              }
-            >
-              {t.term_name}
-              {t.is_current ? " (current)" : ""}
-            </a>
-          ))}
-        </nav>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          No terms set up for this academic session yet.
-        </p>
-      )}
-
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <ul className="divide-y divide-border">
-          {records?.length ? (
-            records.map((r) => (
-              <li
-                key={r.date}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>{r.date}</span>
-                <span className="capitalize text-muted-foreground">
-                  {r.status}
-                </span>
-              </li>
-            ))
+        <RevealItem>
+          {terms?.length ? (
+            <nav className="flex flex-wrap gap-3 text-sm">
+              {terms.map((t) => (
+                <a
+                  key={t.id}
+                  href={`/attendance/${enrollmentId}?term=${t.id}`}
+                  className={
+                    t.id === activeTermId
+                      ? "font-medium text-brand-primary"
+                      : "text-muted-foreground hover:text-brand-primary"
+                  }
+                >
+                  {t.term_name}
+                  {t.is_current ? " (current)" : ""}
+                </a>
+              ))}
+            </nav>
           ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No attendance recorded for this term yet.
-            </li>
+            <p className="text-sm text-muted-foreground">
+              No terms set up for this academic session yet.
+            </p>
           )}
-        </ul>
-      </div>
+        </RevealItem>
 
-      <Link
-        href="/attendance"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to my attendance
-      </Link>
+        <RevealItem>
+          <GlassCard>
+            <CardContent>
+              <ul className="divide-y divide-border">
+                {records?.length ? (
+                  records.map((r) => (
+                    <li
+                      key={r.date}
+                      className="flex items-center justify-between py-2 text-sm text-foreground"
+                    >
+                      <span>{r.date}</span>
+                      <span className="capitalize text-muted-foreground">
+                        {r.status}
+                      </span>
+                    </li>
+                  ))
+                ) : (
+                  <li className="py-2 text-sm text-muted-foreground">
+                    No attendance recorded for this term yet.
+                  </li>
+                )}
+              </ul>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
+
+        <RevealItem>
+          <Link
+            href="/attendance"
+            className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+          >
+            ← Back to my attendance
+          </Link>
+        </RevealItem>
+      </RevealGroup>
     </main>
   );
 }

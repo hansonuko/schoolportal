@@ -1,5 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { updateFeeStructure } from "../../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default async function EditFeeStructurePage({
   params,
@@ -20,55 +30,52 @@ export default async function EditFeeStructurePage({
 
   if (!feeStructure) {
     return (
-      <p className="text-sm text-muted-foreground">Fee structure not found.</p>
+      <p className="p-8 text-sm text-muted-foreground">Fee structure not found.</p>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <form
-        action={updateFeeStructure}
-        className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Edit fee structure
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {feeStructure.classes?.name} —{" "}
-          {feeStructure.terms?.academic_sessions?.name}{" "}
-          {feeStructure.terms?.term_name}
-        </p>
-        <input type="hidden" name="id" value={feeStructure.id} />
-        <div>
-          <label className="block text-sm text-muted-foreground">Name</label>
-          <input
-            name="name"
-            required
-            defaultValue={feeStructure.name}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          />
-        </div>
-        <div className="flex gap-3">
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Save
-          </button>
-          <a
-            href="/bursar/fee-structures"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Cancel
-          </a>
-        </div>
-      </form>
-    </div>
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Edit fee structure</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              {feeStructure.classes?.name} —{" "}
+              {feeStructure.terms?.academic_sessions?.name}{" "}
+              {feeStructure.terms?.term_name}
+            </p>
+          </CardHeader>
+          <CardContent>
+            <form action={updateFeeStructure} className="space-y-4">
+              <input type="hidden" name="id" value={feeStructure.id} />
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  required
+                  defaultValue={feeStructure.name}
+                />
+              </div>
+              <div className="flex gap-3">
+                <Button type="submit">Save</Button>
+                <Button type="button" variant="outline" asChild>
+                  <a href="/bursar/fee-structures">Cancel</a>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

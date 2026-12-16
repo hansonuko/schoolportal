@@ -5,6 +5,7 @@ import { DivisionSwitcher } from "@/components/portal/division-switcher";
 import { GlassCard } from "@/components/portal/glass-card";
 import { ActionTile } from "@/components/portal/action-tile";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { brandingConfig } from "@/lib/branding.config";
 
 export default async function DashboardPage({
   searchParams,
@@ -53,13 +54,15 @@ export default async function DashboardPage({
     actions.push({ href: "/report-card", label: "My report cards" });
     actions.push({ href: "/attendance", label: "My attendance" });
   }
-  if (canManageAcademics || isTeacher) {
-    actions.push({ href: "/cbt/questions", label: "CBT question bank" });
-    actions.push({ href: "/cbt/exams", label: "CBT exams" });
-    actions.push({ href: "/cbt/grading", label: "Grade CBT theory answers" });
-  }
-  if (isStudent) {
-    actions.push({ href: "/cbt", label: "CBT practice exams" });
+  if (brandingConfig.featureFlags.cbtModule) {
+    if (canManageAcademics || isTeacher) {
+      actions.push({ href: "/cbt/questions", label: "CBT question bank" });
+      actions.push({ href: "/cbt/exams", label: "CBT exams" });
+      actions.push({ href: "/cbt/grading", label: "Grade CBT theory answers" });
+    }
+    if (isStudent) {
+      actions.push({ href: "/cbt", label: "CBT practice exams" });
+    }
   }
 
   return (

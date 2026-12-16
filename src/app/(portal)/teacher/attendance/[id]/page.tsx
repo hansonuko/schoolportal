@@ -1,6 +1,11 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { saveAttendance } from "./actions";
+import { GlassCard, CardContent } from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const STATUSES = [
   { value: "present", label: "Present" },
@@ -39,7 +44,7 @@ export default async function AttendanceEntryPage({
 
   if (!assignment) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Assignment not found, or it isn&apos;t yours.
       </p>
     );
@@ -75,8 +80,8 @@ export default async function AttendanceEntryPage({
   );
 
   return (
-    <div className="space-y-6">
-      <div>
+    <RevealGroup className="space-y-6 p-8">
+      <RevealItem>
         <h2 className="font-display text-lg tracking-tight text-foreground">
           {assignment.classes?.name} — attendance
         </h2>
@@ -106,109 +111,117 @@ export default async function AttendanceEntryPage({
         {activeTermId && (
           <form
             method="get"
-            className="mt-3 flex items-center gap-2 text-sm text-foreground"
+            className="mt-3 flex items-end gap-2 text-sm text-foreground"
           >
             <input type="hidden" name="term" value={activeTermId} />
-            <label className="text-muted-foreground">Date</label>
-            <input
-              type="date"
-              name="date"
-              defaultValue={activeDate}
-              className="rounded-md border border-border bg-background px-2 py-1 text-foreground outline-none focus:border-brand-primary"
-            />
-            <button
-              type="submit"
-              className="rounded-md border border-border px-3 py-1 text-muted-foreground hover:border-brand-primary hover:text-brand-primary"
-            >
+            <div className="space-y-1.5">
+              <Label htmlFor="date">Date</Label>
+              <Input
+                id="date"
+                type="date"
+                name="date"
+                defaultValue={activeDate}
+                className="w-auto"
+              />
+            </div>
+            <Button type="submit" variant="outline" size="sm">
               View
-            </button>
+            </Button>
           </form>
         )}
-      </div>
+      </RevealItem>
 
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
       {activeTermId && roster?.length ? (
-        <form
-          action={saveAttendance}
-          className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-        >
-          <input type="hidden" name="school_id" value={assignment.school_id} />
-          <input
-            type="hidden"
-            name="division_id"
-            value={assignment.division_id}
-          />
-          <input type="hidden" name="term_id" value={activeTermId} />
-          <input type="hidden" name="date" value={activeDate} />
-          <input type="hidden" name="staff_assignment_id" value={id} />
-          {roster.map((r) => (
-            <input
-              key={r.id}
-              type="hidden"
-              name="enrollment_ids"
-              value={r.id}
-            />
-          ))}
-
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-muted-foreground">
-                <th className="pb-2">Student</th>
-                {STATUSES.map((s) => (
-                  <th key={s.value} className="pb-2 px-2 text-center">
-                    {s.label}
-                  </th>
+        <RevealItem>
+          <GlassCard>
+            <CardContent>
+              <form action={saveAttendance} className="space-y-4">
+                <input
+                  type="hidden"
+                  name="school_id"
+                  value={assignment.school_id}
+                />
+                <input
+                  type="hidden"
+                  name="division_id"
+                  value={assignment.division_id}
+                />
+                <input type="hidden" name="term_id" value={activeTermId} />
+                <input type="hidden" name="date" value={activeDate} />
+                <input type="hidden" name="staff_assignment_id" value={id} />
+                {roster.map((r) => (
+                  <input
+                    key={r.id}
+                    type="hidden"
+                    name="enrollment_ids"
+                    value={r.id}
+                  />
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {roster.map((r) => {
-                const existing = statusByEnrollment.get(r.id) ?? "present";
-                return (
-                  <tr key={r.id}>
-                    <td className="py-2 text-foreground">
-                      {r.profiles?.full_name}
-                    </td>
-                    {STATUSES.map((s) => (
-                      <td key={s.value} className="py-2 px-2 text-center">
-                        <input
-                          type="radio"
-                          name={`status_${r.id}`}
-                          value={s.value}
-                          defaultChecked={existing === s.value}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
 
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Save attendance
-          </button>
-        </form>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-muted-foreground">
+                      <th className="pb-2">Student</th>
+                      {STATUSES.map((s) => (
+                        <th key={s.value} className="pb-2 px-2 text-center">
+                          {s.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {roster.map((r) => {
+                      const existing = statusByEnrollment.get(r.id) ?? "present";
+                      return (
+                        <tr key={r.id}>
+                          <td className="py-2 text-foreground">
+                            {r.profiles?.full_name}
+                          </td>
+                          {STATUSES.map((s) => (
+                            <td key={s.value} className="py-2 px-2 text-center">
+                              <input
+                                type="radio"
+                                name={`status_${r.id}`}
+                                value={s.value}
+                                defaultChecked={existing === s.value}
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+
+                <Button type="submit">Save attendance</Button>
+              </form>
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
       ) : activeTermId ? (
-        <p className="text-sm text-muted-foreground">
-          No students enrolled in this class for this academic session yet.
-        </p>
+        <RevealItem>
+          <p className="text-sm text-muted-foreground">
+            No students enrolled in this class for this academic session yet.
+          </p>
+        </RevealItem>
       ) : null}
 
-      <a
-        href="/teacher"
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to my classes
-      </a>
-    </div>
+      <RevealItem>
+        <a
+          href="/teacher"
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
+        >
+          ← Back to my classes
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

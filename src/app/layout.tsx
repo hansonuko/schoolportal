@@ -21,6 +21,16 @@ export const metadata: Metadata = {
     brandingConfig.schoolMotto ?? `${brandingConfig.schoolName} management portal`,
 };
 
+// Overrides design-tokens.css's --brand-* defaults with this install's
+// configured values — the only place branding.config.ts's brandColors
+// actually reaches the page; components only ever reference --brand-*
+// via Tailwind's brand-primary/brand-accent utilities, never this file.
+const brandStyle = `:root {
+  --brand-primary: ${brandingConfig.brandColors.primary};
+  --brand-primary-foreground: ${brandingConfig.brandColors.primaryForeground};
+  --brand-accent: ${brandingConfig.brandColors.accent};
+}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -29,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full", "antialiased", "font-sans", fraunces.variable, inter.variable)}
     >
       <body className="min-h-full flex flex-col">
+        <style>{brandStyle}</style>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

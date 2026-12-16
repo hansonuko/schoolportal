@@ -2,6 +2,9 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { TRAITS, traitFieldName } from "../../traits";
 import { saveRatings } from "./actions";
+import { GlassCard, CardContent } from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
 
 const RATING_OPTIONS = ["excellent", "good", "fair", "poor"] as const;
 
@@ -20,7 +23,7 @@ export default async function StudentRatingPage({
 
   if (!termId) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         No term selected.{" "}
         <a href={`/teacher/ratings/${id}`} className="text-brand-primary hover:underline">
           Pick one
@@ -40,7 +43,7 @@ export default async function StudentRatingPage({
 
   if (!assignment) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Assignment not found, or it isn&apos;t yours.
       </p>
     );
@@ -55,7 +58,7 @@ export default async function StudentRatingPage({
 
   if (!enrollment) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-8 text-sm text-muted-foreground">
         Student not found in this class.
       </p>
     );
@@ -75,77 +78,81 @@ export default async function StudentRatingPage({
   );
 
   return (
-    <div className="space-y-6">
-      <h2 className="font-display text-lg tracking-tight text-foreground">
-        Rate {enrollment.profiles?.full_name}
-      </h2>
+    <RevealGroup className="space-y-6 p-8">
+      <RevealItem>
+        <h2 className="font-display text-lg tracking-tight text-foreground">
+          Rate {enrollment.profiles?.full_name}
+        </h2>
+      </RevealItem>
 
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <form
-        action={saveRatings}
-        className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <input type="hidden" name="school_id" value={assignment.school_id} />
-        <input type="hidden" name="division_id" value={assignment.division_id} />
-        <input
-          type="hidden"
-          name="student_class_enrollment_id"
-          value={enrollmentId}
-        />
-        <input type="hidden" name="term_id" value={termId} />
-        <input type="hidden" name="staff_assignment_id" value={id} />
+      <RevealItem>
+        <GlassCard>
+          <CardContent>
+            <form action={saveRatings} className="space-y-4">
+              <input type="hidden" name="school_id" value={assignment.school_id} />
+              <input type="hidden" name="division_id" value={assignment.division_id} />
+              <input
+                type="hidden"
+                name="student_class_enrollment_id"
+                value={enrollmentId}
+              />
+              <input type="hidden" name="term_id" value={termId} />
+              <input type="hidden" name="staff_assignment_id" value={id} />
 
-        {(["affective", "psychomotor"] as const).map((category) => (
-          <div key={category}>
-            <h3 className="text-sm font-medium capitalize text-muted-foreground">
-              {category}
-            </h3>
-            <div className="mt-2 space-y-2">
-              {TRAITS.filter((t) => t.category === category).map((t) => (
-                <div
-                  key={t.name}
-                  className="flex items-center justify-between gap-4"
-                >
-                  <label className="text-sm text-foreground">{t.name}</label>
-                  <select
-                    name={traitFieldName(t.category, t.name)}
-                    defaultValue={
-                      ratingByTrait.get(`${t.category}__${t.name}`) ?? ""
-                    }
-                    className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-brand-primary"
-                  >
-                    <option value="">— not rated —</option>
-                    {RATING_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt[0].toUpperCase() + opt.slice(1)}
-                      </option>
+              {(["affective", "psychomotor"] as const).map((category) => (
+                <div key={category}>
+                  <h3 className="text-sm font-medium capitalize text-muted-foreground">
+                    {category}
+                  </h3>
+                  <div className="mt-2 space-y-2">
+                    {TRAITS.filter((t) => t.category === category).map((t) => (
+                      <div
+                        key={t.name}
+                        className="flex items-center justify-between gap-4"
+                      >
+                        <label className="text-sm text-foreground">{t.name}</label>
+                        <select
+                          name={traitFieldName(t.category, t.name)}
+                          defaultValue={
+                            ratingByTrait.get(`${t.category}__${t.name}`) ?? ""
+                          }
+                          className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-brand-primary"
+                        >
+                          <option value="">— not rated —</option>
+                          {RATING_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt[0].toUpperCase() + opt.slice(1)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     ))}
-                  </select>
+                  </div>
                 </div>
               ))}
-            </div>
-          </div>
-        ))}
 
-        <button
-          type="submit"
-          className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
+              <Button type="submit">Save ratings</Button>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+
+      <RevealItem>
+        <a
+          href={`/teacher/ratings/${id}?term=${termId}`}
+          className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
         >
-          Save ratings
-        </button>
-      </form>
-
-      <a
-        href={`/teacher/ratings/${id}?term=${termId}`}
-        className="inline-block text-sm text-muted-foreground hover:text-brand-primary"
-      >
-        ← Back to roster
-      </a>
-    </div>
+          ← Back to roster
+        </a>
+      </RevealItem>
+    </RevealGroup>
   );
 }

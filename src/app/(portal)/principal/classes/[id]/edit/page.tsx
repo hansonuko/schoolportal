@@ -1,5 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { updateClass } from "../../actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default async function EditClassPage({
   params,
@@ -19,61 +29,51 @@ export default async function EditClassPage({
     .single();
 
   if (!klass) {
-    return <p className="text-sm text-muted-foreground">Class not found.</p>;
+    return <p className="p-8 text-sm text-muted-foreground">Class not found.</p>;
   }
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <form
-        action={updateClass}
-        className="space-y-4 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg"
-      >
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Edit class
-        </h2>
-        <input type="hidden" name="id" value={klass.id} />
-        <div>
-          <label className="block text-sm text-muted-foreground">Name</label>
-          <input
-            name="name"
-            required
-            defaultValue={klass.name}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-muted-foreground">
-            Class level (ordering)
-          </label>
-          <input
-            name="class_level"
-            type="number"
-            required
-            defaultValue={klass.class_level}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-          />
-        </div>
-        <div className="flex gap-3">
-          <button
-            type="submit"
-            className="rounded-md bg-brand-primary px-4 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-          >
-            Save
-          </button>
-          <a
-            href="/principal/classes"
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
-            Cancel
-          </a>
-        </div>
-      </form>
-    </div>
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Edit class</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form action={updateClass} className="space-y-4">
+              <input type="hidden" name="id" value={klass.id} />
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" name="name" required defaultValue={klass.name} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="class_level">Class level (ordering)</Label>
+                <Input
+                  id="class_level"
+                  name="class_level"
+                  type="number"
+                  required
+                  defaultValue={klass.class_level}
+                />
+              </div>
+              <div className="flex gap-3">
+                <Button type="submit">Save</Button>
+                <Button type="button" variant="outline" asChild>
+                  <a href="/principal/classes">Cancel</a>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

@@ -47,6 +47,12 @@ export default async function TeacherHomePage() {
                   >
                     Enter scores
                   </a>
+                  <a
+                    href={`/teacher/attendance/${a.id}`}
+                    className="text-brand-primary hover:underline"
+                  >
+                    Take attendance
+                  </a>
                   {isPrimary && (
                     <a
                       href={`/teacher/ratings/${a.id}`}

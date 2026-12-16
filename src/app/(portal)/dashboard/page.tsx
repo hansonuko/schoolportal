@@ -92,6 +92,15 @@ export default async function DashboardPage({
         </Link>
       )}
 
+      {isStudent && (
+        <Link
+          href="/attendance"
+          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
+        >
+          My attendance →
+        </Link>
+      )}
+
       {(canManageAcademics || isTeacher) && (
         <>
           <Link

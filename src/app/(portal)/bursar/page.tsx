@@ -4,6 +4,14 @@ import { createClient } from "@/lib/supabase/server";
 import { DivisionSwitcher } from "@/components/portal/division-switcher";
 import { ReceiptDownload } from "./ReceiptDownloadLoader";
 import { sendFeeReminder } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
 
 export default async function BursarDashboardPage({
   searchParams,
@@ -131,155 +139,172 @@ export default async function BursarDashboardPage({
   );
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
       {sent === "fee_reminder" && (
-        <p className="rounded-md border border-brand-primary bg-brand-primary/10 px-3 py-2 text-sm text-brand-primary">
-          Fee reminder email sent.
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-brand-primary bg-brand-primary/10 px-3 py-2 text-sm text-brand-primary">
+            Fee reminder email sent.
+          </p>
+        </RevealItem>
       )}
 
       {user.isSuperAdmin && (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-4 shadow-lg backdrop-blur-lg">
-          <span className="text-sm text-muted-foreground">Division:</span>
-          <DivisionSwitcher
-            divisions={divisions ?? []}
-            activeDivisionId={activeDivisionId}
-          />
-        </div>
+        <RevealItem>
+          <GlassCard className="flex-row items-center gap-3 px-6 py-4">
+            <span className="text-sm text-muted-foreground">Division:</span>
+            <DivisionSwitcher
+              divisions={divisions ?? []}
+              activeDivisionId={activeDivisionId}
+            />
+          </GlassCard>
+        </RevealItem>
       )}
 
       {!currentTerm ? (
-        <p className="text-sm text-muted-foreground">
-          No current term is set — mark one in Academics before fee
-          reconciliation can run.
-        </p>
+        <RevealItem>
+          <p className="text-sm text-muted-foreground">
+            No current term is set — mark one in Academics before fee
+            reconciliation can run.
+          </p>
+        </RevealItem>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-              <p className="text-sm text-muted-foreground">
-                Collected this term ({currentTerm.academic_sessions?.name} —{" "}
-                {currentTerm.term_name})
-              </p>
-              <p className="mt-1 text-2xl font-semibold text-foreground">
-                ₦{totalCollected.toLocaleString()}
-              </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-              <p className="text-sm text-muted-foreground">
-                Outstanding this term
-              </p>
-              <p className="mt-1 text-2xl font-semibold text-destructive">
-                ₦{totalOutstanding.toLocaleString()}
-              </p>
-            </div>
-          </div>
+          <RevealItem className="grid grid-cols-2 gap-4">
+            <GlassCard>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Collected this term ({currentTerm.academic_sessions?.name} —{" "}
+                  {currentTerm.term_name})
+                </p>
+                <p className="mt-1 text-2xl font-semibold text-foreground">
+                  ₦{totalCollected.toLocaleString()}
+                </p>
+              </CardContent>
+            </GlassCard>
+            <GlassCard>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Outstanding this term
+                </p>
+                <p className="mt-1 text-2xl font-semibold text-destructive">
+                  ₦{totalOutstanding.toLocaleString()}
+                </p>
+              </CardContent>
+            </GlassCard>
+          </RevealItem>
 
-          <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-            <h2 className="font-display text-lg tracking-tight text-foreground">
-              Outstanding balances
-            </h2>
-            <ul className="mt-3 divide-y divide-border">
-              {outstanding.length ? (
-                outstanding.map((o, i) => (
-                  <li
-                    key={i}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
-                    <span>
-                      {o.studentName}{" "}
-                      <span className="text-muted-foreground">
-                        ({o.feeStructureName})
-                      </span>
-                    </span>
-                    <span className="flex items-center gap-3">
-                      <span className="text-destructive">
-                        ₦{o.balance.toLocaleString()} owed
-                      </span>
-                      <form action={sendFeeReminder}>
-                        <input
-                          type="hidden"
-                          name="enrollmentId"
-                          value={o.enrollmentId}
-                        />
-                        <input
-                          type="hidden"
-                          name="feeStructureId"
-                          value={o.feeStructureId}
-                        />
-                        {activeDivisionId && (
-                          <input
-                            type="hidden"
-                            name="division"
-                            value={activeDivisionId}
-                          />
-                        )}
-                        <button
-                          type="submit"
-                          className="text-muted-foreground hover:text-brand-primary hover:underline"
-                        >
-                          Send reminder
-                        </button>
-                      </form>
-                    </span>
-                  </li>
-                ))
-              ) : (
-                <li className="py-2 text-sm text-muted-foreground">
-                  No outstanding balances this term.
-                </li>
-              )}
-            </ul>
-          </div>
-
-          <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-            <h2 className="font-display text-lg tracking-tight text-foreground">
-              Recent payments
-            </h2>
-            <ul className="mt-3 divide-y divide-border">
-              {payments?.length ? (
-                payments.slice(0, 50).map((p) => (
-                  <li
-                    key={p.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
-                    <span>
-                      ₦{Number(p.amount).toLocaleString()}{" "}
-                      <span className="text-muted-foreground">
-                        ({p.paystack_reference}) —{" "}
-                        <span
-                          className={
-                            p.status === "success"
-                              ? "text-brand-primary"
-                              : p.status === "failed"
-                                ? "text-destructive"
-                                : "text-muted-foreground"
-                          }
-                        >
-                          {p.status}
+          <RevealItem>
+            <GlassCard>
+              <CardHeader>
+                <CardTitle>Outstanding balances</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y divide-border">
+                  {outstanding.length ? (
+                    outstanding.map((o, i) => (
+                      <li
+                        key={i}
+                        className="flex items-center justify-between py-2 text-sm text-foreground"
+                      >
+                        <span>
+                          {o.studentName}{" "}
+                          <span className="text-muted-foreground">
+                            ({o.feeStructureName})
+                          </span>
                         </span>
-                      </span>
-                    </span>
-                    {p.status === "success" && (
-                      <ReceiptDownload paymentId={p.id} />
-                    )}
-                  </li>
-                ))
-              ) : (
-                <li className="py-2 text-sm text-muted-foreground">
-                  No payments recorded yet.
-                </li>
-              )}
-            </ul>
-          </div>
+                        <span className="flex items-center gap-3">
+                          <span className="text-destructive">
+                            ₦{o.balance.toLocaleString()} owed
+                          </span>
+                          <form action={sendFeeReminder}>
+                            <input
+                              type="hidden"
+                              name="enrollmentId"
+                              value={o.enrollmentId}
+                            />
+                            <input
+                              type="hidden"
+                              name="feeStructureId"
+                              value={o.feeStructureId}
+                            />
+                            {activeDivisionId && (
+                              <input
+                                type="hidden"
+                                name="division"
+                                value={activeDivisionId}
+                              />
+                            )}
+                            <Button type="submit" variant="ghost" size="sm">
+                              Send reminder
+                            </Button>
+                          </form>
+                        </span>
+                      </li>
+                    ))
+                  ) : (
+                    <li className="py-2 text-sm text-muted-foreground">
+                      No outstanding balances this term.
+                    </li>
+                  )}
+                </ul>
+              </CardContent>
+            </GlassCard>
+          </RevealItem>
+
+          <RevealItem>
+            <GlassCard>
+              <CardHeader>
+                <CardTitle>Recent payments</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y divide-border">
+                  {payments?.length ? (
+                    payments.slice(0, 50).map((p) => (
+                      <li
+                        key={p.id}
+                        className="flex items-center justify-between py-2 text-sm text-foreground"
+                      >
+                        <span>
+                          ₦{Number(p.amount).toLocaleString()}{" "}
+                          <span className="text-muted-foreground">
+                            ({p.paystack_reference}) —{" "}
+                            <span
+                              className={
+                                p.status === "success"
+                                  ? "text-brand-primary"
+                                  : p.status === "failed"
+                                    ? "text-destructive"
+                                    : "text-muted-foreground"
+                              }
+                            >
+                              {p.status}
+                            </span>
+                          </span>
+                        </span>
+                        {p.status === "success" && (
+                          <ReceiptDownload paymentId={p.id} />
+                        )}
+                      </li>
+                    ))
+                  ) : (
+                    <li className="py-2 text-sm text-muted-foreground">
+                      No payments recorded yet.
+                    </li>
+                  )}
+                </ul>
+              </CardContent>
+            </GlassCard>
+          </RevealItem>
         </>
       )}
-    </div>
+    </RevealGroup>
   );
 }

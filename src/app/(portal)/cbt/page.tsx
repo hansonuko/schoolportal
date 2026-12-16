@@ -1,6 +1,14 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { startAttempt } from "./actions";
+import {
+  GlassCard,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/portal/glass-card";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
+import { Button } from "@/components/ui/button";
 
 export default async function CbtHomePage({
   searchParams,
@@ -57,86 +65,93 @@ export default async function CbtHomePage({
   );
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6 p-8">
       {error && (
-        <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
+        <RevealItem>
+          <p className="rounded-md border border-destructive bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        </RevealItem>
       )}
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Available CBT exams
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {available.length ? (
-            available.map((e) => (
-              <li
-                key={e.id}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>
-                  {e.title}{" "}
-                  <span className="text-muted-foreground">
-                    ({e.classes?.name} — {e.subjects?.name},{" "}
-                    {e.duration_minutes} min)
-                  </span>
-                </span>
-                <form action={startAttempt}>
-                  <input type="hidden" name="examId" value={e.id} />
-                  <button
-                    type="submit"
-                    className="rounded-md bg-brand-primary px-3 py-1.5 text-sm font-medium text-brand-primary-foreground"
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Available CBT exams</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {available.length ? (
+                available.map((e) => (
+                  <li
+                    key={e.id}
+                    className="flex items-center justify-between py-2 text-sm text-foreground"
                   >
-                    Start
-                  </button>
-                </form>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No exams available right now.
-            </li>
-          )}
-        </ul>
-      </div>
+                    <span>
+                      {e.title}{" "}
+                      <span className="text-muted-foreground">
+                        ({e.classes?.name} — {e.subjects?.name},{" "}
+                        {e.duration_minutes} min)
+                      </span>
+                    </span>
+                    <form action={startAttempt}>
+                      <input type="hidden" name="examId" value={e.id} />
+                      <Button type="submit" size="sm">
+                        Start
+                      </Button>
+                    </form>
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No exams available right now.
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
 
-      <div className="rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <h2 className="font-display text-lg tracking-tight text-foreground">
-          Your attempts
-        </h2>
-        <ul className="mt-3 divide-y divide-border">
-          {attempts?.length ? (
-            attempts.map((a) => (
-              <li
-                key={a.id}
-                className="flex items-center justify-between py-2 text-sm text-foreground"
-              >
-                <span>
-                  {a.cbt_exams?.title}{" "}
-                  <span className="text-muted-foreground">
-                    ({a.status}
-                    {a.status === "graded"
-                      ? ` — ${a.total_score}/${a.total_marks_possible}`
-                      : ""}
-                    )
-                  </span>
-                </span>
-                <a
-                  href={`/cbt/attempts/${a.id}`}
-                  className="text-brand-primary hover:underline"
-                >
-                  {a.status === "in_progress" ? "Continue" : "View"}
-                </a>
-              </li>
-            ))
-          ) : (
-            <li className="py-2 text-sm text-muted-foreground">
-              No attempts yet.
-            </li>
-          )}
-        </ul>
-      </div>
-    </div>
+      <RevealItem>
+        <GlassCard>
+          <CardHeader>
+            <CardTitle>Your attempts</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-border">
+              {attempts?.length ? (
+                attempts.map((a) => (
+                  <li
+                    key={a.id}
+                    className="flex items-center justify-between py-2 text-sm text-foreground"
+                  >
+                    <span>
+                      {a.cbt_exams?.title}{" "}
+                      <span className="text-muted-foreground">
+                        ({a.status}
+                        {a.status === "graded"
+                          ? ` — ${a.total_score}/${a.total_marks_possible}`
+                          : ""}
+                        )
+                      </span>
+                    </span>
+                    <a
+                      href={`/cbt/attempts/${a.id}`}
+                      className="text-brand-primary hover:underline"
+                    >
+                      {a.status === "in_progress" ? "Continue" : "View"}
+                    </a>
+                  </li>
+                ))
+              ) : (
+                <li className="py-2 text-sm text-muted-foreground">
+                  No attempts yet.
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </GlassCard>
+      </RevealItem>
+    </RevealGroup>
   );
 }

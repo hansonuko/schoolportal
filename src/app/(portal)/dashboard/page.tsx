@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { resolveActiveDivisionId } from "@/lib/portal/active-division";
 import { createClient } from "@/lib/supabase/server";
 import { DivisionSwitcher } from "@/components/portal/division-switcher";
+import { GlassCard } from "@/components/portal/glass-card";
+import { ActionTile } from "@/components/portal/action-tile";
+import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function DashboardPage({
   searchParams,
@@ -31,107 +33,72 @@ export default async function DashboardPage({
   const isTeacher = user.roles.some((r) => r.role === "teacher");
   const isStudent = user.roles.some((r) => r.role === "student");
 
+  const actions: { href: string; label: string }[] = [];
+  if (canManageAcademics) {
+    actions.push({
+      href: "/principal",
+      label: "Manage academics (classes, subjects, staff, timetable)",
+    });
+  }
+  if (isTeacher) {
+    actions.push({
+      href: "/teacher",
+      label: "Enter assessments and ratings",
+    });
+  }
+  if (user.isSuperAdmin) {
+    actions.push({ href: "/promotions", label: "Primary 6 → JSS1 promotion" });
+  }
+  if (isStudent) {
+    actions.push({ href: "/report-card", label: "My report cards" });
+    actions.push({ href: "/attendance", label: "My attendance" });
+  }
+  if (canManageAcademics || isTeacher) {
+    actions.push({ href: "/cbt/questions", label: "CBT question bank" });
+    actions.push({ href: "/cbt/exams", label: "CBT exams" });
+    actions.push({ href: "/cbt/grading", label: "Grade CBT theory answers" });
+  }
+  if (isStudent) {
+    actions.push({ href: "/cbt", label: "CBT practice exams" });
+  }
+
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <div>
-        <h1 className="font-display text-3xl tracking-tight text-foreground">
-          Welcome, {user.fullName}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Roles: {user.roles.map((r) => r.role).join(", ") || "none assigned"}
-        </p>
-      </div>
+      <RevealGroup className="space-y-6">
+        <RevealItem>
+          <h1 className="font-display text-3xl tracking-tight text-foreground">
+            Welcome, {user.fullName}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Roles:{" "}
+            {user.roles.map((r) => r.role).join(", ") || "none assigned"}
+          </p>
+        </RevealItem>
 
-      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-6 shadow-lg backdrop-blur-lg">
-        <span className="text-sm text-muted-foreground">Viewing division:</span>
-        {user.isSuperAdmin ? (
-          <DivisionSwitcher
-            divisions={divisions ?? []}
-            activeDivisionId={activeDivisionId}
-          />
-        ) : (
-          <span className="text-sm font-medium text-brand-primary">
-            {activeDivision?.name ?? "No division assigned"}
-          </span>
-        )}
-      </div>
+        <RevealItem>
+          <GlassCard className="flex-row items-center gap-3 px-6 py-4">
+            <span className="text-sm text-muted-foreground">
+              Viewing division:
+            </span>
+            {user.isSuperAdmin ? (
+              <DivisionSwitcher
+                divisions={divisions ?? []}
+                activeDivisionId={activeDivisionId}
+              />
+            ) : (
+              <span className="text-sm font-medium text-brand-primary">
+                {activeDivision?.name ?? "No division assigned"}
+              </span>
+            )}
+          </GlassCard>
+        </RevealItem>
 
-      {canManageAcademics && (
-        <a
-          href="/principal"
-          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-        >
-          Manage academics (classes, subjects, staff, timetable) →
-        </a>
-      )}
-
-      {isTeacher && (
-        <a
-          href="/teacher"
-          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-        >
-          Enter assessments and ratings →
-        </a>
-      )}
-
-      {user.isSuperAdmin && (
-        <a
-          href="/promotions"
-          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-        >
-          Primary 6 → JSS1 promotion →
-        </a>
-      )}
-
-      {isStudent && (
-        <Link
-          href="/report-card"
-          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-        >
-          My report cards →
-        </Link>
-      )}
-
-      {isStudent && (
-        <Link
-          href="/attendance"
-          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-        >
-          My attendance →
-        </Link>
-      )}
-
-      {(canManageAcademics || isTeacher) && (
-        <>
-          <Link
-            href="/cbt/questions"
-            className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-          >
-            CBT question bank →
-          </Link>
-          <Link
-            href="/cbt/exams"
-            className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-          >
-            CBT exams →
-          </Link>
-          <Link
-            href="/cbt/grading"
-            className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-          >
-            Grade CBT theory answers →
-          </Link>
-        </>
-      )}
-
-      {isStudent && (
-        <Link
-          href="/cbt"
-          className="inline-block text-sm font-medium text-brand-primary underline-offset-4 hover:underline"
-        >
-          CBT practice exams →
-        </Link>
-      )}
+        {actions.map((action) => (
+          <RevealItem key={action.href}>
+            <ActionTile href={action.href} label={action.label} />
+          </RevealItem>
+        ))}
+      </RevealGroup>
     </main>
   );
 }

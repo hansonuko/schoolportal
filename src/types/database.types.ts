@@ -221,6 +221,82 @@ export type Database = {
           },
         ]
       }
+      attendance_records: {
+        Row: {
+          created_at: string
+          date: string
+          division_id: string
+          id: string
+          recorded_by: string | null
+          school_id: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_class_enrollment_id: string
+          term_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date: string
+          division_id: string
+          id?: string
+          recorded_by?: string | null
+          school_id: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_class_enrollment_id: string
+          term_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          division_id?: string
+          id?: string
+          recorded_by?: string | null
+          school_id?: string
+          status?: Database["public"]["Enums"]["attendance_status"]
+          student_class_enrollment_id?: string
+          term_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_records_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_records_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_records_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_records_student_class_enrollment_id_fkey"
+            columns: ["student_class_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_records_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cbt_attempt_answer_keys: {
         Row: {
           attempt_question_id: string
@@ -1744,6 +1820,7 @@ export type Database = {
         | "bursar"
         | "parent"
         | "student"
+      attendance_status: "present" | "absent" | "late" | "excused"
       cbt_attempt_status: "in_progress" | "submitted" | "graded"
       cbt_question_type: "objective" | "theory"
       descriptor_rating: "excellent" | "good" | "fair" | "poor"
@@ -1890,6 +1967,7 @@ export const Constants = {
         "parent",
         "student",
       ],
+      attendance_status: ["present", "absent", "late", "excused"],
       cbt_attempt_status: ["in_progress", "submitted", "graded"],
       cbt_question_type: ["objective", "theory"],
       descriptor_rating: ["excellent", "good", "fair", "poor"],

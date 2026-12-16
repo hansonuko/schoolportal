@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { brandingConfig } from "@/lib/branding.config";
+import { PortalShell } from "@/components/portal/portal-shell";
 
 // Reusable core product — see docs/BLUEPRINT.md §7. Every route under here
 // requires an authenticated profile; division scoping itself is enforced by
@@ -12,5 +14,9 @@ export default async function PortalLayout({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  return <>{children}</>;
+  return (
+    <PortalShell schoolName={brandingConfig.schoolName} fullName={user.fullName}>
+      {children}
+    </PortalShell>
+  );
 }

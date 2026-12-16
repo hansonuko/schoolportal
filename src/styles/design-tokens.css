@@ -82,6 +82,28 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --stagger-step: 60ms;
+
+  /* ---- Shadcn component adapter — maps shadcn's expected variable names
+     onto the tokens above instead of shadcn's own defaults, so every
+     generated component (button, card, popover, ...) stays on this fixed
+     system. One definition each: .dark below only overrides the tokens it
+     aliases (--surface, --surface-muted, ...), and these resolve against
+     whichever is cascaded at point of use. ---- */
+  --card: hsl(var(--surface));
+  --card-foreground: hsl(var(--foreground));
+  --popover: hsl(var(--surface));
+  --popover-foreground: hsl(var(--foreground));
+  --primary: hsl(var(--brand-primary));
+  --primary-foreground: hsl(var(--brand-primary-foreground));
+  --secondary: hsl(var(--surface-muted));
+  --secondary-foreground: hsl(var(--foreground));
+  --muted: hsl(var(--surface-muted));
+  --accent: hsl(var(--surface-muted));
+  --accent-foreground: hsl(var(--foreground));
+  --destructive-foreground: hsl(0 0% 100%);
+  --input: hsl(var(--border));
+  --ring: hsl(var(--brand-primary));
+  --radius: var(--radius-md);
 }
 
 .dark {
@@ -121,4 +143,27 @@
   :root:not(.light):not(.dark) {
     color-scheme: dark;
   }
+}
+
+/* ---- Glass panel — the canonical glassmorphism surface treatment, consuming
+   the --glass- and --shadow-lg tokens directly rather than each page
+   hand-approximating them with ad hoc Tailwind opacity/blur values. ---- */
+.glass-panel {
+  /* color-mix(), not hsl(var() / var()) — lightningcss (Turbopack's CSS
+     transform) fails to parse a var() alpha component after a literal "/"
+     inside hsl(), even though it's valid per the CSS Color 4 spec. */
+  background-color: color-mix(
+    in hsl,
+    hsl(var(--glass-bg)) calc(var(--glass-bg-opacity) * 100%),
+    transparent
+  );
+  border: 1px solid
+    color-mix(
+      in hsl,
+      hsl(var(--foreground)) calc(var(--glass-border-opacity) * 100%),
+      transparent
+    );
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--glass-shadow);
 }

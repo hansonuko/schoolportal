@@ -1,3 +1,11 @@
+// The ₦ glyph (U+20A6) isn't in the WinAnsi encoding react-pdf's built-in
+// Helvetica/Times/Courier fonts use, so it renders as mangled characters
+// instead of being silently dropped — "NGN " is the safe, universally
+// understood alternative for every PDF document in this project.
+export function formatNaira(amount: number): string {
+  return `NGN ${amount.toLocaleString()}`;
+}
+
 const ONES = [
   "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
   "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",

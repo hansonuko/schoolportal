@@ -3,6 +3,7 @@ import { Letterhead } from "./Letterhead";
 import { SignatureRow } from "./SignatureLine";
 import { sharedStyles } from "./pdf-styles";
 import type { AdmissionDocumentData } from "./AdmissionDocumentData";
+import { formatNaira } from "@/lib/documents/number-to-words";
 
 const styles = StyleSheet.create({
   clause: { fontSize: 9, marginBottom: 8, lineHeight: 1.4 },
@@ -94,7 +95,7 @@ export function AcceptanceFormDocument({ data }: { data: AdmissionDocumentData }
                 <View style={sharedStyles.tr} key={item.name}>
                   <Text style={sharedStyles.td}>{item.name}</Text>
                   <Text style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right" }]}>
-                    ₦{item.amount.toLocaleString()}
+                    {formatNaira(item.amount)}
                   </Text>
                 </View>
               ))}
@@ -103,7 +104,7 @@ export function AcceptanceFormDocument({ data }: { data: AdmissionDocumentData }
                 <Text
                   style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right", fontWeight: "bold" }]}
                 >
-                  ₦{data.fees.total.toLocaleString()}
+                  {formatNaira(data.fees.total)}
                 </Text>
               </View>
             </View>

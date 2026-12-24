@@ -10,7 +10,11 @@ export interface IdCardData {
 }
 
 // CR80 card size (85.6mm x 53.98mm) in points, the standard ID-card
-// dimension printers expect.
+// dimension printers expect. Everything below is deliberately laid out in
+// a single row (passport + details + QR, no separate footer row) — a card
+// this short (153pt) has very little vertical budget, and react-pdf
+// silently overflows onto a second page rather than clipping, which is
+// easy to not notice until you actually open the generated PDF.
 const CARD_WIDTH = 242.65;
 const CARD_HEIGHT = 153.0;
 
@@ -18,29 +22,27 @@ const styles = StyleSheet.create({
   page: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    padding: 10,
+    padding: 8,
     fontFamily: "Helvetica",
     flexDirection: "column",
   },
-  band: { height: 4, marginBottom: 6 },
+  band: { height: 3, marginBottom: 4 },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   schoolName: { fontSize: 9, fontWeight: "bold" },
   cardLabel: { fontSize: 6, color: "#777777", textTransform: "uppercase", letterSpacing: 0.5 },
-  body: { flexDirection: "row", marginTop: 6, flex: 1 },
-  passport: { width: 56, height: 68, borderWidth: 1, borderColor: "#cccccc", objectFit: "cover" },
+  body: { flexDirection: "row", alignItems: "center", marginTop: 4, flex: 1 },
+  passport: { width: 50, height: 60, borderWidth: 1, borderColor: "#cccccc", objectFit: "cover" },
   passportPlaceholder: {
-    width: 56,
-    height: 68,
+    width: 50,
+    height: 60,
     borderWidth: 1,
     borderColor: "#cccccc",
     backgroundColor: "#f3f4f6",
   },
-  details: { marginLeft: 8, flex: 1, justifyContent: "center" },
-  studentName: { fontSize: 10, fontWeight: "bold" },
-  detailLine: { fontSize: 7, color: "#555555", marginTop: 2 },
-  footer: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 6 },
-  admissionNumber: { fontSize: 7.5, fontWeight: "bold" },
-  qr: { width: 36, height: 36 },
+  details: { marginLeft: 8, marginRight: 8, flex: 1 },
+  studentName: { fontSize: 9.5, fontWeight: "bold" },
+  detailLine: { fontSize: 6.5, color: "#555555", marginTop: 2 },
+  qr: { width: 34, height: 34 },
 });
 
 export function IdCardDocument({ data, qrDataUrl }: { data: IdCardData; qrDataUrl: string | null }) {
@@ -70,10 +72,6 @@ export function IdCardDocument({ data, qrDataUrl }: { data: IdCardData; qrDataUr
             <Text style={styles.detailLine}>Class: {data.class.name}</Text>
             <Text style={styles.detailLine}>Admission No: {data.student.admissionNumber ?? "—"}</Text>
           </View>
-        </View>
-
-        <View style={styles.footer}>
-          <Text style={styles.admissionNumber}>{data.student.admissionNumber ?? ""}</Text>
           {qrDataUrl && (
             // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer's Image has no alt prop, this isn't HTML
             <Image src={qrDataUrl} style={styles.qr} />

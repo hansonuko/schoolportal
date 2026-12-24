@@ -2,7 +2,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import { Letterhead } from "@/components/documents/Letterhead";
 import { SignatureRow } from "@/components/documents/SignatureLine";
 import { sharedStyles } from "@/components/documents/pdf-styles";
-import { nairaAmountInWords } from "@/lib/documents/number-to-words";
+import { formatNaira, nairaAmountInWords } from "@/lib/documents/number-to-words";
 
 export interface ReceiptData {
   school: { name: string };
@@ -106,7 +106,7 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
             <View style={sharedStyles.tr}>
               <Text style={sharedStyles.td}>Adjusted total (scholarship/discount applied)</Text>
               <Text style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right" }]}>
-                ₦{data.totalOwed.toLocaleString()}
+                {formatNaira(data.totalOwed)}
               </Text>
             </View>
           </View>
@@ -120,7 +120,7 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
               <View style={sharedStyles.tr} key={item.name}>
                 <Text style={sharedStyles.td}>{item.name}</Text>
                 <Text style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right" }]}>
-                  ₦{item.amount.toLocaleString()}
+                  {formatNaira(item.amount)}
                 </Text>
               </View>
             ))}
@@ -129,7 +129,7 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
               <Text
                 style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right", fontWeight: "bold" }]}
               >
-                ₦{data.totalOwed.toLocaleString()}
+                {formatNaira(data.totalOwed)}
               </Text>
             </View>
           </View>
@@ -137,12 +137,12 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
 
         <View style={styles.amountBox}>
           <Text style={styles.amountLabel}>Amount Paid This Receipt</Text>
-          <Text style={styles.amountValue}>₦{Number(data.amount).toLocaleString()}</Text>
+          <Text style={styles.amountValue}>{formatNaira(Number(data.amount))}</Text>
           <Text style={styles.amountWords}>{nairaAmountInWords(Number(data.amount))}</Text>
 
           <View style={styles.balanceRow}>
             <Text style={sharedStyles.infoLabel}>Outstanding Balance</Text>
-            <Text style={sharedStyles.infoValue}>₦{data.outstandingBalance.toLocaleString()}</Text>
+            <Text style={sharedStyles.infoValue}>{formatNaira(data.outstandingBalance)}</Text>
           </View>
         </View>
 

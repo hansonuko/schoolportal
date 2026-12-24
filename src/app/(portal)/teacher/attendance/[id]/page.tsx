@@ -141,7 +141,7 @@ export default async function AttendanceEntryPage({
 
       {activeTermId && roster?.length ? (
         <RevealItem>
-          <GlassCard>
+          <GlassCard className="overflow-x-auto">
             <CardContent>
               <form action={saveAttendance} className="space-y-4">
                 <input

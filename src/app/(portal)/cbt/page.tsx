@@ -7,6 +7,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 
@@ -83,10 +85,7 @@ export default async function CbtHomePage({
             <ul className="divide-y divide-border">
               {available.length ? (
                 available.map((e) => (
-                  <li
-                    key={e.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
+                  <ListRow key={e.id} className="text-foreground">
                     <span>
                       {e.title}{" "}
                       <span className="text-muted-foreground">
@@ -94,13 +93,13 @@ export default async function CbtHomePage({
                         {e.duration_minutes} min)
                       </span>
                     </span>
-                    <form action={startAttempt}>
+                    <form action={startAttempt} className="contents">
                       <input type="hidden" name="examId" value={e.id} />
-                      <Button type="submit" size="sm">
+                      <Button type="submit" size="sm" className="shrink-0">
                         Start
                       </Button>
                     </form>
-                  </li>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">
@@ -121,10 +120,7 @@ export default async function CbtHomePage({
             <ul className="divide-y divide-border">
               {attempts?.length ? (
                 attempts.map((a) => (
-                  <li
-                    key={a.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
+                  <ListRow key={a.id} className="text-foreground">
                     <span>
                       {a.cbt_exams?.title}{" "}
                       <span className="text-muted-foreground">
@@ -135,13 +131,15 @@ export default async function CbtHomePage({
                         )
                       </span>
                     </span>
-                    <a
-                      href={`/cbt/attempts/${a.id}`}
-                      className="text-brand-primary hover:underline"
-                    >
-                      {a.status === "in_progress" ? "Continue" : "View"}
-                    </a>
-                  </li>
+                    <RowActions
+                      actions={[
+                        {
+                          href: `/cbt/attempts/${a.id}`,
+                          label: a.status === "in_progress" ? "Continue" : "View",
+                        },
+                      ]}
+                    />
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

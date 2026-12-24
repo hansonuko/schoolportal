@@ -37,6 +37,24 @@ export interface BrandingConfig {
   };
 }
 
+// Dark mode needs a *lighter, more saturated* reading of the same brand hue
+// to stay legible as body/link text against a dark background — reusing the
+// light-mode value as-is (as the root layout used to do, unconditionally)
+// reads as a muddy, low-contrast purple on dark backgrounds. The deltas here
+// mirror design-tokens.css's own default --brand-primary light→dark tuning
+// (59%→72% lightness, 75%→85% saturation), so any client's configured hue
+// gets the same legibility treatment, not just the default demo color.
+// Foreground flips to near-black because a lightened brand color is pastel
+// enough that dark text reads far better on it than white does.
+function deriveDarkBrandColor(hsl: string): string {
+  const match = hsl.trim().match(/^(-?[\d.]+)\s+([\d.]+)%\s+([\d.]+)%$/);
+  if (!match) return hsl;
+  const [, h, s, l] = match;
+  const darkSaturation = Math.min(100, parseFloat(s) + 10);
+  const darkLightness = Math.min(88, parseFloat(l) + 13);
+  return `${h} ${darkSaturation}% ${darkLightness}%`;
+}
+
 export const brandingConfig: BrandingConfig = {
   schoolName: process.env.NEXT_PUBLIC_SCHOOL_SLUG ?? "Demo School",
   schoolSlug: process.env.NEXT_PUBLIC_SCHOOL_SLUG ?? "demo-school",
@@ -61,4 +79,11 @@ export const brandingConfig: BrandingConfig = {
     hostelManagement: false,
     transportTracking: false,
   },
+};
+
+// Derived, not configured per-client — see deriveDarkBrandColor above.
+export const darkBrandColors = {
+  primary: deriveDarkBrandColor(brandingConfig.brandColors.primary),
+  primaryForeground: "240 14% 6%",
+  accent: deriveDarkBrandColor(brandingConfig.brandColors.accent),
 };

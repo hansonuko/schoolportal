@@ -6,6 +6,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function TeacherHomePage() {
@@ -39,10 +41,7 @@ export default async function TeacherHomePage() {
                   const isPrimary =
                     a.classes?.divisions?.division_type === "nursery_primary";
                   return (
-                    <li
-                      key={a.id}
-                      className="flex items-center justify-between py-2 text-sm text-foreground"
-                    >
+                    <ListRow key={a.id} className="text-foreground">
                       <span>
                         {a.classes?.name} — {a.subjects?.name}{" "}
                         <span className="text-muted-foreground">
@@ -50,29 +49,16 @@ export default async function TeacherHomePage() {
                           {a.academic_sessions?.is_current ? ", current" : ""})
                         </span>
                       </span>
-                      <span className="flex items-center gap-3">
-                        <a
-                          href={`/teacher/assessments/${a.id}`}
-                          className="text-brand-primary hover:underline"
-                        >
-                          Enter scores
-                        </a>
-                        <a
-                          href={`/teacher/attendance/${a.id}`}
-                          className="text-brand-primary hover:underline"
-                        >
-                          Take attendance
-                        </a>
-                        {isPrimary && (
-                          <a
-                            href={`/teacher/ratings/${a.id}`}
-                            className="text-brand-primary hover:underline"
-                          >
-                            Rate affective/psychomotor
-                          </a>
-                        )}
-                      </span>
-                    </li>
+                      <RowActions
+                        actions={[
+                          { href: `/teacher/assessments/${a.id}`, label: "Enter scores" },
+                          { href: `/teacher/attendance/${a.id}`, label: "Take attendance" },
+                          ...(isPrimary
+                            ? [{ href: `/teacher/ratings/${a.id}`, label: "Rate affective/psychomotor" }]
+                            : []),
+                        ]}
+                      />
+                    </ListRow>
                   );
                 })
               ) : (

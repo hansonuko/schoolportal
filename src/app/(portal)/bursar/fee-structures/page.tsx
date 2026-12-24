@@ -9,6 +9,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,10 +96,7 @@ export default async function FeeStructuresPage({
                     0,
                   );
                   return (
-                    <li
-                      key={fs.id}
-                      className="flex items-center justify-between py-2 text-sm text-foreground"
-                    >
+                    <ListRow key={fs.id} className="text-foreground">
                       <span>
                         {fs.name}{" "}
                         <span className="text-muted-foreground">
@@ -106,33 +105,15 @@ export default async function FeeStructuresPage({
                           {fs.terms?.term_name}, ₦{total.toLocaleString()})
                         </span>
                       </span>
-                      <span className="flex items-center gap-3">
-                        <a
-                          href={`/bursar/fee-structures/${fs.id}/items`}
-                          className="text-brand-primary hover:underline"
-                        >
-                          Items
-                        </a>
-                        <a
-                          href={`/bursar/fee-structures/${fs.id}/overrides`}
-                          className="text-brand-primary hover:underline"
-                        >
-                          Overrides
-                        </a>
-                        <a
-                          href={`/bursar/fee-structures/${fs.id}/edit`}
-                          className="text-muted-foreground hover:text-brand-primary hover:underline"
-                        >
-                          Edit
-                        </a>
-                        <a
-                          href={`/bursar/fee-structures/${fs.id}/delete`}
-                          className="text-destructive hover:underline"
-                        >
-                          Delete
-                        </a>
-                      </span>
-                    </li>
+                      <RowActions
+                        actions={[
+                          { href: `/bursar/fee-structures/${fs.id}/items`, label: "Items" },
+                          { href: `/bursar/fee-structures/${fs.id}/overrides`, label: "Overrides" },
+                          { href: `/bursar/fee-structures/${fs.id}/edit`, label: "Edit" },
+                          { href: `/bursar/fee-structures/${fs.id}/delete`, label: "Delete", variant: "destructive" },
+                        ]}
+                      />
+                    </ListRow>
                   );
                 })
               ) : (

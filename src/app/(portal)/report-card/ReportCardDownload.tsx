@@ -51,13 +51,13 @@ export function ReportCardDownload({
 
   return (
     <div className="space-y-4">
-      <GlassCard>
+      <GlassCard className="overflow-x-auto">
         <CardContent>
           <h3 className="font-display text-lg tracking-tight text-foreground">
             {data.student.fullName} — {data.class.name} ({data.session.name},{" "}
             {data.term.name})
           </h3>
-          <table className="mt-3 w-full text-left text-sm">
+          <table className="mt-3 w-full min-w-[480px] text-left text-sm">
             <thead>
               <tr className="text-muted-foreground">
                 <th className="pb-2">Subject</th>

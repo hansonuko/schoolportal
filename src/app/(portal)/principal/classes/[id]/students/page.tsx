@@ -6,6 +6,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { rowActionClassName } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -103,10 +105,7 @@ export default async function ClassStudentsPage({
             <ul className="divide-y divide-border">
               {roster?.length ? (
                 roster.map((r) => (
-                  <li
-                    key={r.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
+                  <ListRow key={r.id} className="text-foreground">
                     <span>
                       {r.profiles?.full_name}{" "}
                       <span className="text-muted-foreground">
@@ -114,37 +113,34 @@ export default async function ClassStudentsPage({
                         {r.stream ? `, ${r.stream}` : ""})
                       </span>
                     </span>
-                    <span className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <a
                         href={`/report-card/${r.id}`}
-                        className="text-brand-primary hover:underline"
+                        className={rowActionClassName()}
                       >
                         Report card
                       </a>
-                      <form action={notifyResultRelease} className="inline">
+                      <form action={notifyResultRelease} className="contents">
                         <input type="hidden" name="enrollmentId" value={r.id} />
                         <input type="hidden" name="classId" value={id} />
-                        <button
-                          type="submit"
-                          className="text-muted-foreground hover:text-brand-primary hover:underline"
-                        >
+                        <button type="submit" className={rowActionClassName()}>
                           Notify result released
                         </button>
                       </form>
                       <a
                         href={`/principal/classes/${id}/students/${r.id}/edit`}
-                        className="text-muted-foreground hover:text-brand-primary hover:underline"
+                        className={rowActionClassName()}
                       >
                         Edit
                       </a>
                       <a
                         href={`/principal/classes/${id}/students/${r.id}/delete`}
-                        className="text-destructive hover:underline"
+                        className={rowActionClassName("destructive")}
                       >
                         Remove
                       </a>
-                    </span>
-                  </li>
+                    </div>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

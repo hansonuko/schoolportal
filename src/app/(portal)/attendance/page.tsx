@@ -4,6 +4,8 @@ import {
   GlassCard,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function MyAttendancePage() {
@@ -58,10 +60,7 @@ export default async function MyAttendancePage() {
                       0,
                     );
                     return (
-                      <li
-                        key={e.id}
-                        className="flex items-center justify-between py-2 text-sm text-foreground"
-                      >
+                      <ListRow key={e.id} className="items-start sm:items-center text-foreground">
                         <span>
                           {e.classes?.name}{" "}
                           <span className="text-muted-foreground">
@@ -72,7 +71,7 @@ export default async function MyAttendancePage() {
                             )
                           </span>
                         </span>
-                        <span className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                           <span className="text-muted-foreground">
                             {total
                               ? `Present ${tally.present ?? 0} · Absent ${
@@ -82,14 +81,11 @@ export default async function MyAttendancePage() {
                                 }`
                               : "No records yet"}
                           </span>
-                          <a
-                            href={`/attendance/${e.id}`}
-                            className="text-brand-primary hover:underline"
-                          >
-                            View
-                          </a>
-                        </span>
-                      </li>
+                          <RowActions
+                            actions={[{ href: `/attendance/${e.id}`, label: "View" }]}
+                          />
+                        </div>
+                      </ListRow>
                     );
                   })
                 ) : (

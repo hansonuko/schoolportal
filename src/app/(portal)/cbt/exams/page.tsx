@@ -9,6 +9,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { rowActionClassName } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,10 +95,7 @@ export default async function CbtExamsPage({
             <ul className="divide-y divide-border">
               {exams?.length ? (
                 exams.map((e) => (
-                  <li
-                    key={e.id}
-                    className="flex items-center justify-between py-2 text-sm"
-                  >
+                  <ListRow key={e.id} className="items-start sm:items-center">
                     <span className="text-foreground">
                       {e.title}{" "}
                       <span className="text-muted-foreground">
@@ -106,17 +105,18 @@ export default async function CbtExamsPage({
                         {e.theory_count} theory)
                       </span>
                     </span>
-                    <span className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={
-                          e.is_published
+                          "rounded-md px-2 py-1 text-sm font-medium " +
+                          (e.is_published
                             ? "text-brand-primary"
-                            : "text-muted-foreground"
+                            : "text-muted-foreground")
                         }
                       >
                         {e.is_published ? "Published" : "Draft"}
                       </span>
-                      <form action={togglePublishExam}>
+                      <form action={togglePublishExam} className="contents">
                         <input type="hidden" name="id" value={e.id} />
                         <input
                           type="hidden"
@@ -128,21 +128,18 @@ export default async function CbtExamsPage({
                           name="is_published"
                           value={String(e.is_published)}
                         />
-                        <button
-                          type="submit"
-                          className="text-muted-foreground hover:text-brand-primary hover:underline"
-                        >
+                        <button type="submit" className={rowActionClassName()}>
                           {e.is_published ? "Unpublish" : "Publish"}
                         </button>
                       </form>
                       <a
                         href={`/cbt/exams/${e.id}/delete`}
-                        className="text-destructive hover:underline"
+                        className={rowActionClassName("destructive")}
                       >
                         Delete
                       </a>
-                    </span>
-                  </li>
+                    </div>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

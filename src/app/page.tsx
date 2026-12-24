@@ -3,7 +3,8 @@ import { brandingConfig } from "@/lib/branding.config";
 import { GlassCard, CardContent } from "@/components/portal/glass-card";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
-import { AnimatedBackground } from "./AnimatedBackground";
+import { AnimatedBackground } from "@/components/portal/animated-background";
+import { SchoolCrest } from "@/components/portal/school-crest";
 
 export default function Home() {
   return (
@@ -13,6 +14,8 @@ export default function Home() {
         <RevealItem>
           <GlassCard>
             <CardContent className="space-y-6 text-center">
+              <SchoolCrest />
+
               <div>
                 <h1 className="font-display text-3xl tracking-tight text-foreground">
                   {brandingConfig.schoolName}

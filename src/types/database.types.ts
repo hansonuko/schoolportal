@@ -1241,6 +1241,72 @@ export type Database = {
           },
         ]
       }
+      leaving_testimonials: {
+        Row: {
+          created_at: string
+          division_id: string
+          id: string
+          issued_at: string
+          issued_by: string
+          note: string | null
+          profile_id: string
+          reason: Database["public"]["Enums"]["testimonial_reason"]
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          division_id: string
+          id?: string
+          issued_at?: string
+          issued_by: string
+          note?: string | null
+          profile_id: string
+          reason: Database["public"]["Enums"]["testimonial_reason"]
+          school_id: string
+        }
+        Update: {
+          created_at?: string
+          division_id?: string
+          id?: string
+          issued_at?: string
+          issued_by?: string
+          note?: string | null
+          profile_id?: string
+          reason?: Database["public"]["Enums"]["testimonial_reason"]
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leaving_testimonials_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leaving_testimonials_issued_by_fkey"
+            columns: ["issued_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leaving_testimonials_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leaving_testimonials_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -1354,6 +1420,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          admission_number: string | null
           avatar_path: string | null
           created_at: string
           email: string
@@ -1363,6 +1430,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admission_number?: string | null
           avatar_path?: string | null
           created_at?: string
           email: string
@@ -1371,6 +1439,7 @@ export type Database = {
           school_id: string
         }
         Update: {
+          admission_number?: string | null
           avatar_path?: string | null
           created_at?: string
           email?: string
@@ -1961,6 +2030,7 @@ export type Database = {
       payment_status: "pending" | "success" | "failed"
       sss_stream: "science" | "art" | "commercial"
       term_name: "first" | "second" | "third"
+      testimonial_reason: "graduated" | "transferred" | "withdrawn"
       trait_category: "affective" | "psychomotor"
     }
     CompositeTypes: {
@@ -2109,6 +2179,7 @@ export const Constants = {
       payment_status: ["pending", "success", "failed"],
       sss_stream: ["science", "art", "commercial"],
       term_name: ["first", "second", "third"],
+      testimonial_reason: ["graduated", "transferred", "withdrawn"],
       trait_category: ["affective", "psychomotor"],
     },
   },

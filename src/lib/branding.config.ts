@@ -14,6 +14,10 @@ export interface BrandingConfig {
   schoolName: string;
   schoolMotto?: string;
   schoolSlug: string;
+  /** For printed-document letterheads (report card, receipt, acceptance form, etc.) — optional, blank lines are simply omitted. */
+  schoolAddress?: string;
+  schoolPhone?: string;
+  schoolEmail?: string;
   operatingMode: OperatingMode;
   logo: {
     light: string;
@@ -59,6 +63,9 @@ function deriveDarkBrandColor(hsl: string): string {
 export const brandingConfig: BrandingConfig = {
   schoolName: process.env.NEXT_PUBLIC_SCHOOL_SLUG ?? "Demo School",
   schoolSlug: process.env.NEXT_PUBLIC_SCHOOL_SLUG ?? "demo-school",
+  schoolAddress: "1 Demo School Road, Lagos, Nigeria",
+  schoolPhone: "+234 800 000 0000",
+  schoolEmail: "info@demoschool.ng",
   operatingMode:
     (process.env.NEXT_PUBLIC_OPERATING_MODE as OperatingMode) ?? "dual",
   logo: {

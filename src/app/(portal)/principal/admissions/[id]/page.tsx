@@ -11,6 +11,7 @@ import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { AdmissionDocumentsDownload } from "@/components/documents/AdmissionDocumentsDownloadLoader";
 
 const STREAMS = [
   { value: "", label: "— none —" },
@@ -144,6 +145,19 @@ export default async function AdmissionDetailPage({
           </CardContent>
         </GlassCard>
       </RevealItem>
+
+      {application.status === "approved" && (
+        <RevealItem>
+          <GlassCard>
+            <CardHeader>
+              <CardTitle>Documents</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <AdmissionDocumentsDownload applicationId={application.id} />
+            </CardContent>
+          </GlassCard>
+        </RevealItem>
+      )}
 
       {isPending && (
         <>

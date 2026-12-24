@@ -109,13 +109,15 @@
 .dark {
   color-scheme: dark;
 
-  /* ---- Neutral scale (dark) ---- */
-  --background: 240 14% 6%;
-  --foreground: 0 0% 96%;
-  --surface: 240 12% 9%;
-  --surface-muted: 240 10% 13%;
-  --border: 240 8% 20%;
-  --muted-foreground: 240 5% 65%;
+  /* ---- Neutral scale (dark) — lighter, smoother "luxury" register than
+     a near-black theme; still dark enough for legibility/contrast, but
+     reads as polished graphite rather than a void. ---- */
+  --background: 240 16% 11%;
+  --foreground: 0 0% 97%;
+  --surface: 240 14% 16%;
+  --surface-muted: 240 12% 21%;
+  --border: 240 10% 28%;
+  --muted-foreground: 240 6% 70%;
 
   /* ---- Brand/accent stays legible on dark; clients can still override ---- */
   --brand-primary: 243 85% 72%;
@@ -126,11 +128,14 @@
   --warning: 38 92% 58%;
   --destructive: 0 80% 65%;
 
-  /* ---- Glassmorphism (dark) ---- */
-  --glass-bg: 240 12% 9%;
-  --glass-bg-opacity: 0.55;
-  --glass-border-opacity: 0.12;
-  --glass-shadow: 0 8px 32px hsl(0 0% 0% / 0.35);
+  /* ---- Glassmorphism (dark) — the inset highlight on --glass-shadow
+     catches light along the top edge like real glass, for a reflective
+     feel rather than a flat tint. ---- */
+  --glass-bg: 240 14% 18%;
+  --glass-bg-opacity: 0.6;
+  --glass-border-opacity: 0.16;
+  --glass-shadow:
+    0 8px 32px hsl(0 0% 0% / 0.35), inset 0 1px 0 hsl(0 0% 100% / 0.07);
 
   --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.3);
   --shadow-md: 0 4px 16px hsl(0 0% 0% / 0.35);

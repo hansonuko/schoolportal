@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import { brandingConfig } from "@/lib/branding.config";
+import { AnimatedBackground } from "@/components/portal/animated-background";
+import { SchoolCrest } from "@/components/portal/school-crest";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,15 +41,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center p-8">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden p-8">
+      <AnimatedBackground />
       <motion.form
         onSubmit={handleSubmit}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-surface/60 p-8 shadow-lg backdrop-blur-lg"
+        className="glass-panel w-full max-w-sm space-y-4 rounded-xl p-8"
       >
-        <div>
+        <SchoolCrest size="md" />
+
+        <div className="text-center">
           <h1 className="font-display text-2xl tracking-tight text-foreground">
             Sign in
           </h1>
@@ -53,34 +61,35 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-        />
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-primary"
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
 
         {error && <p className="text-sm text-destructive">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-brand-primary px-3 py-2 text-sm font-medium text-brand-primary-foreground transition-opacity disabled:opacity-50"
-        >
+        <Button type="submit" disabled={loading} size="lg" className="w-full">
           {loading ? "Signing in..." : "Sign in"}
-        </button>
+        </Button>
       </motion.form>
     </main>
   );

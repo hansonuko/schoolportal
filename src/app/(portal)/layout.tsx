@@ -15,11 +15,7 @@ export default async function PortalLayout({
   if (!user) redirect("/login");
 
   return (
-    <PortalShell
-      schoolName={brandingConfig.schoolName}
-      fullName={user.fullName}
-      avatarUrl={user.avatarUrl}
-    >
+    <PortalShell schoolName={brandingConfig.schoolName} user={user}>
       {children}
     </PortalShell>
   );

@@ -19,18 +19,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { CurrentUser } from "@/lib/auth/current-user";
 
 export function PortalTopbar({
   schoolName,
-  fullName,
-  avatarUrl,
+  user,
 }: {
   schoolName: string;
-  fullName: string;
-  avatarUrl: string | null;
+  user: CurrentUser;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const initial = fullName.trim().charAt(0).toUpperCase() || "?";
+  const initial = user.fullName.trim().charAt(0).toUpperCase() || "?";
 
   return (
     <header className="glass-panel sticky top-0 z-10 flex items-center justify-between rounded-none border-x-0 border-t-0 px-4 py-3 lg:px-6">
@@ -45,12 +44,13 @@ export function PortalTopbar({
           >
             <Menu className="size-5" />
           </Button>
-          <SheetContent side="left" className="glass-panel w-64 gap-0 p-6">
+          <SheetContent side="left" className="glass-panel w-64 gap-0 overflow-y-auto p-6">
             <SheetHeader className="p-0">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
             </SheetHeader>
             <SidebarNavContent
               schoolName={schoolName}
+              user={user}
               onNavigate={() => setMobileNavOpen(false)}
             />
           </SheetContent>
@@ -72,7 +72,7 @@ export function PortalTopbar({
               transition={{ duration: motionFast, ease: easeOut }}
             >
               <Avatar>
-                {avatarUrl ? <AvatarImage src={avatarUrl} alt={fullName} /> : null}
+                {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={user.fullName} /> : null}
                 <AvatarFallback className="bg-gradient-to-br from-brand-primary to-brand-accent font-semibold text-brand-primary-foreground">
                   {initial}
                 </AvatarFallback>
@@ -80,7 +80,7 @@ export function PortalTopbar({
             </motion.div>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="bottom">
-            <DropdownMenuLabel className="truncate">{fullName}</DropdownMenuLabel>
+            <DropdownMenuLabel className="truncate">{user.fullName}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/profile" className="flex w-full items-center gap-2">

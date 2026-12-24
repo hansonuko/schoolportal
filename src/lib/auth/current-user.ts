@@ -10,6 +10,21 @@ export interface CurrentUser {
   schoolId: string;
   roles: { role: Role; divisionId: string | null }[];
   isSuperAdmin: boolean;
+  avatarUrl: string | null;
+}
+
+// The avatars bucket is private, so avatar_path (a storage object path, not
+// a public URL) only becomes displayable via a short-lived signed URL
+// minted per request.
+async function resolveAvatarUrl(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  avatarPath: string | null,
+): Promise<string | null> {
+  if (!avatarPath) return null;
+  const { data } = await supabase.storage
+    .from("avatars")
+    .createSignedUrl(avatarPath, 3600);
+  return data?.signedUrl ?? null;
 }
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -21,7 +36,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, email, school_id, user_roles(role, division_id)")
+    .select("id, full_name, email, school_id, avatar_path, user_roles(role, division_id)")
     .eq("id", user.id)
     .single();
 
@@ -39,5 +54,6 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     schoolId: profile.school_id,
     roles,
     isSuperAdmin: roles.some((r) => r.role === "super_admin"),
+    avatarUrl: await resolveAvatarUrl(supabase, profile.avatar_path),
   };
 }

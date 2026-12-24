@@ -1,4 +1,4 @@
-import { PortalHeader } from "@/components/portal/portal-header";
+import { PortalSidebar } from "@/components/portal/portal-sidebar";
 
 export function PortalShell({
   schoolName,
@@ -10,9 +10,9 @@ export function PortalShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-full flex-col">
-      <PortalHeader schoolName={schoolName} fullName={fullName} />
-      <div className="flex-1">{children}</div>
+    <div className="flex min-h-full">
+      <PortalSidebar schoolName={schoolName} fullName={fullName} />
+      <div className="min-w-0 flex-1 overflow-x-auto">{children}</div>
     </div>
   );
 }

@@ -29,6 +29,12 @@ export default function Home() {
               <Button asChild size="lg" className="w-full">
                 <Link href="/login">Sign in</Link>
               </Button>
+
+              {brandingConfig.featureFlags.admissionsModule && (
+                <Button asChild variant="outline" size="lg" className="w-full">
+                  <Link href="/apply">Apply for admission</Link>
+                </Button>
+              )}
             </CardContent>
           </GlassCard>
         </RevealItem>

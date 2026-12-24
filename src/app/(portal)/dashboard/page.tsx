@@ -50,6 +50,9 @@ export default async function DashboardPage({
   if (user.isSuperAdmin) {
     actions.push({ href: "/promotions", label: "Primary 6 → JSS1 promotion" });
   }
+  if (canManageAcademics && brandingConfig.featureFlags.admissionsModule) {
+    actions.push({ href: "/principal/admissions", label: "Admission applications" });
+  }
   if (isStudent) {
     actions.push({ href: "/report-card", label: "My report cards" });
     actions.push({ href: "/attendance", label: "My attendance" });

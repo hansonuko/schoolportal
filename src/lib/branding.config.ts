@@ -32,6 +32,7 @@ export interface BrandingConfig {
   };
   featureFlags: {
     cbtModule: boolean;
+    admissionsModule: boolean;
     hostelManagement: boolean;
     transportTracking: boolean;
   };
@@ -76,6 +77,7 @@ export const brandingConfig: BrandingConfig = {
   },
   featureFlags: {
     cbtModule: true,
+    admissionsModule: true,
     hostelManagement: false,
     transportTracking: false,
   },

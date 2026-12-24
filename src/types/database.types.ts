@@ -50,6 +50,128 @@ export type Database = {
           },
         ]
       }
+      admission_applications: {
+        Row: {
+          applying_for_class_id: string
+          created_at: string
+          division_id: string
+          guardian_email: string
+          guardian_full_name: string
+          guardian_phone: string
+          guardian_relationship: string
+          home_address: string
+          id: string
+          passport_photo_path: string
+          previous_school: string | null
+          rejection_reason: string | null
+          resulting_enrollment_id: string | null
+          resulting_profile_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          school_id: string
+          status: Database["public"]["Enums"]["admission_status"]
+          student_date_of_birth: string
+          student_full_name: string
+          student_gender: string
+          submitted_at: string
+          submitted_from_ip: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          applying_for_class_id: string
+          created_at?: string
+          division_id: string
+          guardian_email: string
+          guardian_full_name: string
+          guardian_phone: string
+          guardian_relationship: string
+          home_address: string
+          id?: string
+          passport_photo_path: string
+          previous_school?: string | null
+          rejection_reason?: string | null
+          resulting_enrollment_id?: string | null
+          resulting_profile_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id: string
+          status?: Database["public"]["Enums"]["admission_status"]
+          student_date_of_birth: string
+          student_full_name: string
+          student_gender: string
+          submitted_at?: string
+          submitted_from_ip?: string | null
+        }
+        Update: {
+          applying_for_class_id?: string
+          created_at?: string
+          division_id?: string
+          guardian_email?: string
+          guardian_full_name?: string
+          guardian_phone?: string
+          guardian_relationship?: string
+          home_address?: string
+          id?: string
+          passport_photo_path?: string
+          previous_school?: string | null
+          rejection_reason?: string | null
+          resulting_enrollment_id?: string | null
+          resulting_profile_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id?: string
+          status?: Database["public"]["Enums"]["admission_status"]
+          student_date_of_birth?: string
+          student_full_name?: string
+          student_gender?: string
+          submitted_at?: string
+          submitted_from_ip?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admission_applications_applying_for_class_id_fkey"
+            columns: ["applying_for_class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admission_applications_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admission_applications_resulting_enrollment_id_fkey"
+            columns: ["resulting_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "student_class_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admission_applications_resulting_profile_id_fkey"
+            columns: ["resulting_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admission_applications_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admission_applications_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       affective_psychomotor_ratings: {
         Row: {
           created_at: string
@@ -1785,6 +1907,10 @@ export type Database = {
         Args: { target_fee_structure_id: string }
         Returns: boolean
       }
+      is_principal_in_division: {
+        Args: { target_division_id: string }
+        Returns: boolean
+      }
       is_role_in_division: {
         Args: {
           target_division_id: string
@@ -1816,6 +1942,7 @@ export type Database = {
       }
     }
     Enums: {
+      admission_status: "pending" | "approved" | "rejected"
       app_role:
         | "super_admin"
         | "principal"
@@ -1962,6 +2089,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      admission_status: ["pending", "approved", "rejected"],
       app_role: [
         "super_admin",
         "principal",

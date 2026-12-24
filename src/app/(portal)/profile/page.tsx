@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { AvatarUploadForm } from "./avatar-upload-form";
 import {
@@ -52,6 +53,17 @@ export default async function ProfilePage() {
           </CardContent>
         </GlassCard>
       </RevealItem>
+
+      {user.roles.some((r) => r.role === "student") && (
+        <RevealItem>
+          <Link
+            href="/id-card"
+            className="inline-block text-sm text-brand-primary hover:underline"
+          >
+            Download my ID card →
+          </Link>
+        </RevealItem>
+      )}
     </RevealGroup>
   );
 }

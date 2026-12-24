@@ -56,6 +56,17 @@ export default async function DashboardPage({
   if (isStudent) {
     actions.push({ href: "/report-card", label: "My report cards" });
     actions.push({ href: "/attendance", label: "My attendance" });
+    actions.push({ href: "/id-card", label: "My ID card" });
+
+    const { data: ownApplication } = await supabase
+      .from("admission_applications")
+      .select("id")
+      .eq("resulting_profile_id", user.id)
+      .eq("status", "approved")
+      .maybeSingle();
+    if (ownApplication) {
+      actions.push({ href: "/my-admission", label: "My admission documents" });
+    }
   }
   if (brandingConfig.featureFlags.cbtModule) {
     if (canManageAcademics || isTeacher) {

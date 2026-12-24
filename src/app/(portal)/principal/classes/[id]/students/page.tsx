@@ -120,6 +120,18 @@ export default async function ClassStudentsPage({
                       >
                         Report card
                       </a>
+                      <a
+                        href={`/id-card/${r.id}`}
+                        className={rowActionClassName()}
+                      >
+                        ID Card
+                      </a>
+                      <a
+                        href={`/principal/classes/${id}/students/${r.id}/testimonial`}
+                        className={rowActionClassName()}
+                      >
+                        Testimonial
+                      </a>
                       <form action={notifyResultRelease} className="contents">
                         <input type="hidden" name="enrollmentId" value={r.id} />
                         <input type="hidden" name="classId" value={id} />

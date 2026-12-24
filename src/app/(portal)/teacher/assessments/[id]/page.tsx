@@ -104,7 +104,7 @@ export default async function AssessmentEntryPage({
 
       {activeTermId && roster?.length ? (
         <RevealItem>
-          <GlassCard>
+          <GlassCard className="overflow-x-auto">
             <CardContent>
               <form action={saveScores} className="space-y-4">
                 <input

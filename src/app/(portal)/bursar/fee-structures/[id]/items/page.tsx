@@ -6,6 +6,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { rowActionClassName } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,24 +63,21 @@ export default async function FeeStructureItemsPage({
             <ul className="divide-y divide-border">
               {items?.length ? (
                 items.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
+                  <ListRow key={item.id} className="text-foreground">
                     <span>
                       {item.name} — ₦{Number(item.amount).toLocaleString()}
                     </span>
-                    <form action={removeFeeItem}>
+                    <form action={removeFeeItem} className="contents">
                       <input type="hidden" name="feeStructureId" value={id} />
                       <input type="hidden" name="itemId" value={item.id} />
                       <button
                         type="submit"
-                        className="text-destructive hover:underline"
+                        className={rowActionClassName("destructive")}
                       >
                         Remove
                       </button>
                     </form>
-                  </li>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

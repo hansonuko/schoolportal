@@ -6,6 +6,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { rowActionClassName } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 
@@ -68,25 +70,22 @@ export default async function ClassSubjectsPage({
             <ul className="divide-y divide-border">
               {linked?.length ? (
                 linked.map((l) => (
-                  <li
-                    key={l.id}
-                    className="flex items-center justify-between py-2 text-sm"
-                  >
+                  <ListRow key={l.id}>
                     <span className="text-foreground">
                       {l.subjects?.name}
                       {l.subjects?.code ? ` (${l.subjects.code})` : ""}
                     </span>
-                    <form action={removeClassSubject}>
+                    <form action={removeClassSubject} className="contents">
                       <input type="hidden" name="id" value={l.id} />
                       <input type="hidden" name="classId" value={id} />
                       <button
                         type="submit"
-                        className="text-destructive hover:underline"
+                        className={rowActionClassName("destructive")}
                       >
                         Remove
                       </button>
                     </form>
-                  </li>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

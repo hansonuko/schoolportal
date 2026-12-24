@@ -6,6 +6,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { rowActionClassName } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,10 +76,7 @@ export default async function FeeOverridesPage({
             <ul className="divide-y divide-border">
               {overrides?.length ? (
                 overrides.map((o) => (
-                  <li
-                    key={o.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
+                  <ListRow key={o.id} className="text-foreground">
                     <span>
                       {o.student_class_enrollments?.profiles?.full_name} — ₦
                       {Number(o.adjusted_total).toLocaleString()}
@@ -85,17 +84,17 @@ export default async function FeeOverridesPage({
                         <span className="text-muted-foreground"> ({o.reason})</span>
                       ) : null}
                     </span>
-                    <form action={revokeFeeOverride}>
+                    <form action={revokeFeeOverride} className="contents">
                       <input type="hidden" name="feeStructureId" value={id} />
                       <input type="hidden" name="overrideId" value={o.id} />
                       <button
                         type="submit"
-                        className="text-destructive hover:underline"
+                        className={rowActionClassName("destructive")}
                       >
                         Revoke
                       </button>
                     </form>
-                  </li>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

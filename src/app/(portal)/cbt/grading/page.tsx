@@ -5,6 +5,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 // Lists attempts with status='submitted' (objective auto-scored, theory
@@ -33,10 +35,7 @@ export default async function CbtGradingPage() {
             <ul className="divide-y divide-border">
               {attempts?.length ? (
                 attempts.map((a) => (
-                  <li
-                    key={a.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
+                  <ListRow key={a.id} className="text-foreground">
                     <span>
                       {a.cbt_exams?.title}{" "}
                       <span className="text-muted-foreground">
@@ -46,13 +45,10 @@ export default async function CbtGradingPage() {
                         )
                       </span>
                     </span>
-                    <a
-                      href={`/cbt/grading/${a.id}`}
-                      className="text-brand-primary hover:underline"
-                    >
-                      Grade
-                    </a>
-                  </li>
+                    <RowActions
+                      actions={[{ href: `/cbt/grading/${a.id}`, label: "Grade" }]}
+                    />
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

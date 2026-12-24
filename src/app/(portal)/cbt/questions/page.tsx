@@ -9,6 +9,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { rowActionClassName } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,10 +84,7 @@ export default async function CbtQuestionsPage({
             <ul className="divide-y divide-border">
               {questions?.length ? (
                 questions.map((q) => (
-                  <li
-                    key={q.id}
-                    className="flex items-center justify-between py-2 text-sm"
-                  >
+                  <ListRow key={q.id} className="items-start sm:items-center">
                     <span className="text-foreground">
                       {q.question_text}{" "}
                       <span className="text-muted-foreground">
@@ -93,7 +92,7 @@ export default async function CbtQuestionsPage({
                         {Number(q.marks) === 1 ? "" : "s"})
                       </span>
                     </span>
-                    <form action={deleteQuestion}>
+                    <form action={deleteQuestion} className="contents">
                       <input type="hidden" name="id" value={q.id} />
                       <input
                         type="hidden"
@@ -102,12 +101,12 @@ export default async function CbtQuestionsPage({
                       />
                       <button
                         type="submit"
-                        className="text-destructive hover:underline"
+                        className={rowActionClassName("destructive")}
                       >
                         Delete
                       </button>
                     </form>
-                  </li>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

@@ -10,6 +10,7 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 
@@ -210,21 +211,18 @@ export default async function BursarDashboardPage({
                 <ul className="divide-y divide-border">
                   {outstanding.length ? (
                     outstanding.map((o, i) => (
-                      <li
-                        key={i}
-                        className="flex items-center justify-between py-2 text-sm text-foreground"
-                      >
+                      <ListRow key={i} className="items-start sm:items-center text-foreground">
                         <span>
                           {o.studentName}{" "}
                           <span className="text-muted-foreground">
                             ({o.feeStructureName})
                           </span>
                         </span>
-                        <span className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                           <span className="text-destructive">
                             ₦{o.balance.toLocaleString()} owed
                           </span>
-                          <form action={sendFeeReminder}>
+                          <form action={sendFeeReminder} className="contents">
                             <input
                               type="hidden"
                               name="enrollmentId"
@@ -246,8 +244,8 @@ export default async function BursarDashboardPage({
                               Send reminder
                             </Button>
                           </form>
-                        </span>
-                      </li>
+                        </div>
+                      </ListRow>
                     ))
                   ) : (
                     <li className="py-2 text-sm text-muted-foreground">
@@ -268,10 +266,7 @@ export default async function BursarDashboardPage({
                 <ul className="divide-y divide-border">
                   {payments?.length ? (
                     payments.slice(0, 50).map((p) => (
-                      <li
-                        key={p.id}
-                        className="flex items-center justify-between py-2 text-sm text-foreground"
-                      >
+                      <ListRow key={p.id} className="text-foreground">
                         <span>
                           ₦{Number(p.amount).toLocaleString()}{" "}
                           <span className="text-muted-foreground">
@@ -292,7 +287,7 @@ export default async function BursarDashboardPage({
                         {p.status === "success" && (
                           <ReceiptDownload paymentId={p.id} />
                         )}
-                      </li>
+                      </ListRow>
                     ))
                   ) : (
                     <li className="py-2 text-sm text-muted-foreground">

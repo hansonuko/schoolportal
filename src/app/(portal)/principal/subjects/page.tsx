@@ -9,6 +9,8 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,32 +76,21 @@ export default async function SubjectsPage({
             <ul className="divide-y divide-border">
               {subjects?.length ? (
                 subjects.map((s) => (
-                  <li
-                    key={s.id}
-                    className="flex items-center justify-between py-2 text-sm"
-                  >
+                  <ListRow key={s.id}>
                     <span className="text-foreground">
                       {s.name}
-                      {s.code ? ` (${s.code})` : ""}
-                    </span>
-                    <span className="flex items-center gap-3">
+                      {s.code ? ` (${s.code})` : ""}{" "}
                       <span className="text-muted-foreground">
-                        {s.is_core ? "Core" : "Elective"}
+                        ({s.is_core ? "Core" : "Elective"})
                       </span>
-                      <a
-                        href={`/principal/subjects/${s.id}/edit`}
-                        className="text-brand-primary hover:underline"
-                      >
-                        Edit
-                      </a>
-                      <a
-                        href={`/principal/subjects/${s.id}/delete`}
-                        className="text-destructive hover:underline"
-                      >
-                        Delete
-                      </a>
                     </span>
-                  </li>
+                    <RowActions
+                      actions={[
+                        { href: `/principal/subjects/${s.id}/edit`, label: "Edit" },
+                        { href: `/principal/subjects/${s.id}/delete`, label: "Delete", variant: "destructive" },
+                      ]}
+                    />
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

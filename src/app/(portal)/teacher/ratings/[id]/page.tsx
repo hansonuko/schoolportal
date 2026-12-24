@@ -1,6 +1,8 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { GlassCard, CardContent } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function RatingsRosterPage({
@@ -94,20 +96,19 @@ export default async function RatingsRosterPage({
             <ul className="divide-y divide-border">
               {roster?.length ? (
                 roster.map((r) => (
-                  <li
-                    key={r.id}
-                    className="flex items-center justify-between py-2 text-sm text-foreground"
-                  >
+                  <ListRow key={r.id} className="text-foreground">
                     <span>{r.profiles?.full_name}</span>
                     {activeTermId && (
-                      <a
-                        href={`/teacher/ratings/${id}/${r.id}?term=${activeTermId}`}
-                        className="text-brand-primary hover:underline"
-                      >
-                        Rate
-                      </a>
+                      <RowActions
+                        actions={[
+                          {
+                            href: `/teacher/ratings/${id}/${r.id}?term=${activeTermId}`,
+                            label: "Rate",
+                          },
+                        ]}
+                      />
                     )}
-                  </li>
+                  </ListRow>
                 ))
               ) : (
                 <li className="py-2 text-sm text-muted-foreground">

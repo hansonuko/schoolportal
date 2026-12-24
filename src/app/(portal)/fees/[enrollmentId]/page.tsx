@@ -7,6 +7,7 @@ import {
   CardTitle,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 import { Button } from "@/components/ui/button";
 
@@ -122,7 +123,7 @@ export default async function EnrollmentFeesPage({
 
                     return (
                       <li key={fs.id} className="space-y-2 py-3">
-                        <div className="flex items-center justify-between text-sm text-foreground">
+                        <div className="flex flex-col gap-1 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                           <span>
                             {fs.name}{" "}
                             <span className="text-muted-foreground">
@@ -175,10 +176,7 @@ export default async function EnrollmentFeesPage({
               <ul className="divide-y divide-border">
                 {payments?.length ? (
                   payments.map((p) => (
-                    <li
-                      key={p.id}
-                      className="flex items-center justify-between py-2 text-sm text-foreground"
-                    >
+                    <ListRow key={p.id} className="text-foreground">
                       <span>
                         ₦{Number(p.amount).toLocaleString()}{" "}
                         <span className="text-muted-foreground">
@@ -196,7 +194,7 @@ export default async function EnrollmentFeesPage({
                       >
                         {p.status}
                       </span>
-                    </li>
+                    </ListRow>
                   ))
                 ) : (
                   <li className="py-2 text-sm text-muted-foreground">

@@ -4,6 +4,8 @@ import {
   GlassCard,
   CardContent,
 } from "@/components/portal/glass-card";
+import { ListRow } from "@/components/portal/list-row";
+import { RowActions } from "@/components/portal/row-actions";
 import { RevealGroup, RevealItem } from "@/components/portal/reveal";
 
 export default async function MyFeesPage() {
@@ -36,10 +38,7 @@ export default async function MyFeesPage() {
               <ul className="divide-y divide-border">
                 {sorted.length ? (
                   sorted.map((e) => (
-                    <li
-                      key={e.id}
-                      className="flex items-center justify-between py-2 text-sm text-foreground"
-                    >
+                    <ListRow key={e.id} className="text-foreground">
                       <span>
                         {e.classes?.name}{" "}
                         <span className="text-muted-foreground">
@@ -47,13 +46,10 @@ export default async function MyFeesPage() {
                           {e.academic_sessions?.is_current ? ", current" : ""})
                         </span>
                       </span>
-                      <a
-                        href={`/fees/${e.id}`}
-                        className="text-brand-primary hover:underline"
-                      >
-                        View
-                      </a>
-                    </li>
+                      <RowActions
+                        actions={[{ href: `/fees/${e.id}`, label: "View" }]}
+                      />
+                    </ListRow>
                   ))
                 ) : (
                   <li className="py-2 text-sm text-muted-foreground">

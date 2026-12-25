@@ -1427,6 +1427,7 @@ export type Database = {
           full_name: string
           id: string
           school_id: string
+          suspended_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1437,6 +1438,7 @@ export type Database = {
           full_name: string
           id: string
           school_id: string
+          suspended_at?: string | null
         }
         Update: {
           admission_number?: string | null
@@ -1446,6 +1448,7 @@ export type Database = {
           full_name?: string
           id?: string
           school_id?: string
+          suspended_at?: string | null
         }
         Relationships: [
           {

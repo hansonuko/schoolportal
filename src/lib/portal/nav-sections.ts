@@ -68,6 +68,7 @@ export function getNavSections(user: CurrentUser): NavSection[] {
 
   if (user.isSuperAdmin) {
     sections.push({ href: "/promotions", label: "Promotions", icon: ArrowUpRight });
+    sections.push({ href: "/super-admin/users", label: "Manage Users", icon: Users });
   }
 
   if (cbtModule) {

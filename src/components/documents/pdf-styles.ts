@@ -24,9 +24,11 @@ export const sharedStyles = StyleSheet.create({
     alignItems: "flex-start",
     marginBottom: 4,
   },
+  schoolNameColumn: { flex: 1, paddingRight: 10 },
+  schoolContactColumn: { flex: 1, alignItems: "flex-end" },
   schoolName: { fontSize: 20, fontWeight: "bold" },
   schoolMotto: { fontSize: 9, color: "#555555", marginTop: 2, fontStyle: "italic" },
-  schoolContact: { fontSize: 8, color: "#777777", marginTop: 2 },
+  schoolContact: { fontSize: 8, color: "#777777", marginTop: 2, textAlign: "right" },
   documentTitle: {
     fontSize: 12,
     fontWeight: "bold",
@@ -56,7 +58,8 @@ export const sharedStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  infoRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
+  infoRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginBottom: 10 },
+  infoTextColumn: { flex: 1, marginRight: 14 },
   infoLabel: { fontSize: 8, color: "#555555", textTransform: "uppercase" },
   infoValue: { fontSize: 11, fontWeight: "bold", marginTop: 1 },
   sectionTitle: {
@@ -76,6 +79,29 @@ export const sharedStyles = StyleSheet.create({
     backgroundColor: "#f3f4f6",
   },
   td: { flex: 1, padding: 5, fontSize: 9 },
+  // Fixed-width right-aligned money column. `flex: 0` (the shorthand) sets
+  // flexBasis to 0%, which wins over an explicit `width` for main-axis
+  // sizing in a row and collapses the box to ~nothing — flexGrow/flexShrink
+  // set individually (leaving flexBasis at its "auto" default) is what
+  // actually lets `width` take effect.
+  amountHeaderCell: {
+    flexGrow: 0,
+    flexShrink: 0,
+    width: 110,
+    textAlign: "right",
+    padding: 5,
+    fontSize: 8.5,
+    fontWeight: "bold",
+    backgroundColor: "#f3f4f6",
+  },
+  amountCell: {
+    flexGrow: 0,
+    flexShrink: 0,
+    width: 110,
+    textAlign: "right",
+    padding: 5,
+    fontSize: 9,
+  },
   signatureRow: {
     flexDirection: "row",
     justifyContent: "space-between",

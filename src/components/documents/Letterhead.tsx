@@ -9,13 +9,13 @@ export function Letterhead({ title }: { title: string }) {
     <View>
       <View style={[sharedStyles.letterheadBand, { backgroundColor: brandColor }]} />
       <View style={sharedStyles.letterheadRow}>
-        <View>
+        <View style={sharedStyles.schoolNameColumn}>
           <Text style={sharedStyles.schoolName}>{brandingConfig.schoolName}</Text>
           {brandingConfig.schoolMotto && (
             <Text style={sharedStyles.schoolMotto}>&ldquo;{brandingConfig.schoolMotto}&rdquo;</Text>
           )}
         </View>
-        <View style={{ textAlign: "right" }}>
+        <View style={sharedStyles.schoolContactColumn}>
           {brandingConfig.schoolAddress && (
             <Text style={sharedStyles.schoolContact}>{brandingConfig.schoolAddress}</Text>
           )}

@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { Letterhead } from "@/components/documents/Letterhead";
 import { SignatureRow } from "@/components/documents/SignatureLine";
+import { InfoGrid } from "@/components/documents/InfoGrid";
 import { sharedStyles } from "@/components/documents/pdf-styles";
 
 export interface ReportCardData {
@@ -48,6 +49,9 @@ const styles = StyleSheet.create({
   },
   legendRow: { flexDirection: "row", flexWrap: "wrap", marginTop: 4 },
   legendItem: { width: "20%", fontSize: 8, marginBottom: 4, color: "#555555" },
+  subjectCell: { flex: 2.4 },
+  numericCell: { flex: 1 },
+  remarkCell: { flex: 1.8 },
 });
 
 function RatingsTable({
@@ -85,34 +89,23 @@ export function ReportCardDocument({ data }: { data: ReportCardData }) {
         <Letterhead title="Student Report Card" />
 
         <View style={[sharedStyles.infoRow, { alignItems: "flex-start" }]}>
-          <View style={{ flex: 1 }}>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Student</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.fullName}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Admission No.</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.admissionNumber ?? "—"}</Text>
-              </View>
-            </View>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Class</Text>
-                <Text style={sharedStyles.infoValue}>
-                  {data.class.name}
-                  {data.stream ? ` (${data.stream})` : ""}
-                </Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Session</Text>
-                <Text style={sharedStyles.infoValue}>{data.session.name}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Term</Text>
-                <Text style={sharedStyles.infoValue}>{data.term.name}</Text>
-              </View>
-            </View>
+          <View style={sharedStyles.infoTextColumn}>
+            <InfoGrid
+              fields={[
+                { label: "Student", value: data.student.fullName },
+                { label: "Admission No.", value: data.student.admissionNumber ?? "—" },
+              ]}
+            />
+            <InfoGrid
+              fields={[
+                {
+                  label: "Class",
+                  value: data.class.name + (data.stream ? ` (${data.stream})` : ""),
+                },
+                { label: "Session", value: data.session.name },
+                { label: "Term", value: data.term.name },
+              ]}
+            />
           </View>
           {data.student.passportUrl ? (
             // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer's Image has no alt prop, this isn't HTML
@@ -127,26 +120,26 @@ export function ReportCardDocument({ data }: { data: ReportCardData }) {
         <Text style={sharedStyles.sectionTitle}>Academic Performance</Text>
         <View style={sharedStyles.table}>
           <View style={sharedStyles.tr}>
-            <Text style={sharedStyles.th}>Subject</Text>
-            <Text style={sharedStyles.th}>CA1</Text>
-            <Text style={sharedStyles.th}>CA2</Text>
-            <Text style={sharedStyles.th}>Exam</Text>
-            <Text style={sharedStyles.th}>Total</Text>
-            {data.class.isSecondary && <Text style={sharedStyles.th}>Grade</Text>}
-            {data.class.isSecondary && <Text style={sharedStyles.th}>Remark</Text>}
+            <Text style={[sharedStyles.th, styles.subjectCell]}>Subject</Text>
+            <Text style={[sharedStyles.th, styles.numericCell]}>CA1</Text>
+            <Text style={[sharedStyles.th, styles.numericCell]}>CA2</Text>
+            <Text style={[sharedStyles.th, styles.numericCell]}>Exam</Text>
+            <Text style={[sharedStyles.th, styles.numericCell]}>Total</Text>
+            {data.class.isSecondary && <Text style={[sharedStyles.th, styles.numericCell]}>Grade</Text>}
+            {data.class.isSecondary && <Text style={[sharedStyles.th, styles.remarkCell]}>Remark</Text>}
           </View>
           {data.subjects.map((s) => (
             <View style={sharedStyles.tr} key={s.name}>
-              <Text style={sharedStyles.td}>{s.name}</Text>
-              <Text style={sharedStyles.td}>{s.ca1 ?? "-"}</Text>
-              <Text style={sharedStyles.td}>{s.ca2 ?? "-"}</Text>
-              <Text style={sharedStyles.td}>{s.exam ?? "-"}</Text>
-              <Text style={sharedStyles.td}>{s.total ?? "-"}</Text>
+              <Text style={[sharedStyles.td, styles.subjectCell]}>{s.name}</Text>
+              <Text style={[sharedStyles.td, styles.numericCell]}>{s.ca1 ?? "-"}</Text>
+              <Text style={[sharedStyles.td, styles.numericCell]}>{s.ca2 ?? "-"}</Text>
+              <Text style={[sharedStyles.td, styles.numericCell]}>{s.exam ?? "-"}</Text>
+              <Text style={[sharedStyles.td, styles.numericCell]}>{s.total ?? "-"}</Text>
               {data.class.isSecondary && (
-                <Text style={sharedStyles.td}>{s.grade ?? "-"}</Text>
+                <Text style={[sharedStyles.td, styles.numericCell]}>{s.grade ?? "-"}</Text>
               )}
               {data.class.isSecondary && (
-                <Text style={sharedStyles.td}>{s.remark ?? "-"}</Text>
+                <Text style={[sharedStyles.td, styles.remarkCell]}>{s.remark ?? "-"}</Text>
               )}
             </View>
           ))}

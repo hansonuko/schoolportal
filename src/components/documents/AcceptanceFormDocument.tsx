@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { Letterhead } from "./Letterhead";
 import { SignatureRow } from "./SignatureLine";
+import { InfoGrid } from "./InfoGrid";
 import { sharedStyles } from "./pdf-styles";
 import type { AdmissionDocumentData } from "./AdmissionDocumentData";
 import { formatNaira } from "@/lib/documents/number-to-words";
@@ -21,39 +22,28 @@ export function AcceptanceFormDocument({ data }: { data: AdmissionDocumentData }
         <Letterhead title="Admission Acceptance Form" />
 
         <View style={[sharedStyles.infoRow, { alignItems: "flex-start" }]}>
-          <View style={{ flex: 1 }}>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Student</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.fullName}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Admission No.</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.admissionNumber ?? "—"}</Text>
-              </View>
-            </View>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Date of Birth</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.dateOfBirth}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Gender</Text>
-                <Text style={[sharedStyles.infoValue, { textTransform: "capitalize" }]}>
-                  {data.student.gender}
-                </Text>
-              </View>
-            </View>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Class Placed</Text>
-                <Text style={sharedStyles.infoValue}>{data.placement.className}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Academic Session</Text>
-                <Text style={sharedStyles.infoValue}>{data.placement.sessionName || "—"}</Text>
-              </View>
-            </View>
+          <View style={sharedStyles.infoTextColumn}>
+            <InfoGrid
+              fields={[
+                { label: "Student", value: data.student.fullName },
+                { label: "Admission No.", value: data.student.admissionNumber ?? "—" },
+              ]}
+            />
+            <InfoGrid
+              fields={[
+                { label: "Date of Birth", value: data.student.dateOfBirth },
+                {
+                  label: "Gender",
+                  value: data.student.gender.charAt(0).toUpperCase() + data.student.gender.slice(1),
+                },
+              ]}
+            />
+            <InfoGrid
+              fields={[
+                { label: "Class Placed", value: data.placement.className },
+                { label: "Academic Session", value: data.placement.sessionName || "—" },
+              ]}
+            />
           </View>
           {data.student.passportUrl ? (
             // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer's Image has no alt prop, this isn't HTML
@@ -66,22 +56,13 @@ export function AcceptanceFormDocument({ data }: { data: AdmissionDocumentData }
         </View>
 
         <Text style={sharedStyles.sectionTitle}>Parent / Guardian</Text>
-        <View style={sharedStyles.infoRow}>
-          <View>
-            <Text style={sharedStyles.infoLabel}>Name</Text>
-            <Text style={sharedStyles.infoValue}>
-              {data.guardian.fullName} ({data.guardian.relationship})
-            </Text>
-          </View>
-          <View>
-            <Text style={sharedStyles.infoLabel}>Phone</Text>
-            <Text style={sharedStyles.infoValue}>{data.guardian.phone}</Text>
-          </View>
-          <View>
-            <Text style={sharedStyles.infoLabel}>Email</Text>
-            <Text style={sharedStyles.infoValue}>{data.guardian.email}</Text>
-          </View>
-        </View>
+        <InfoGrid
+          fields={[
+            { label: "Name", value: `${data.guardian.fullName} (${data.guardian.relationship})` },
+            { label: "Phone", value: data.guardian.phone },
+            { label: "Email", value: data.guardian.email },
+          ]}
+        />
 
         {data.fees.total !== null && (
           <>
@@ -89,21 +70,17 @@ export function AcceptanceFormDocument({ data }: { data: AdmissionDocumentData }
             <View style={sharedStyles.table}>
               <View style={sharedStyles.tr}>
                 <Text style={sharedStyles.th}>Item</Text>
-                <Text style={[sharedStyles.th, { flex: 0, width: 90, textAlign: "right" }]}>Amount</Text>
+                <Text style={sharedStyles.amountHeaderCell}>Amount</Text>
               </View>
               {data.fees.items.map((item) => (
                 <View style={sharedStyles.tr} key={item.name}>
                   <Text style={sharedStyles.td}>{item.name}</Text>
-                  <Text style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right" }]}>
-                    {formatNaira(item.amount)}
-                  </Text>
+                  <Text style={sharedStyles.amountCell}>{formatNaira(item.amount)}</Text>
                 </View>
               ))}
               <View style={sharedStyles.tr}>
                 <Text style={[sharedStyles.td, { fontWeight: "bold" }]}>Total</Text>
-                <Text
-                  style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right", fontWeight: "bold" }]}
-                >
+                <Text style={[sharedStyles.amountCell, { fontWeight: "bold" }]}>
                   {formatNaira(data.fees.total)}
                 </Text>
               </View>

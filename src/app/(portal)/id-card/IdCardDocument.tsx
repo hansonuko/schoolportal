@@ -28,8 +28,10 @@ const styles = StyleSheet.create({
   },
   band: { height: 3, marginBottom: 4 },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  schoolNameColumn: { flex: 1, paddingRight: 6 },
   schoolName: { fontSize: 9, fontWeight: "bold" },
   cardLabel: { fontSize: 6, color: "#777777", textTransform: "uppercase", letterSpacing: 0.5 },
+  sessionLabel: { fontSize: 6, color: "#777777", textTransform: "uppercase", letterSpacing: 0.5, flexShrink: 0 },
   body: { flexDirection: "row", alignItems: "center", marginTop: 4, flex: 1 },
   passport: { width: 50, height: 60, borderWidth: 1, borderColor: "#cccccc", objectFit: "cover" },
   passportPlaceholder: {
@@ -53,11 +55,11 @@ export function IdCardDocument({ data, qrDataUrl }: { data: IdCardData; qrDataUr
       <Page size={[CARD_WIDTH, CARD_HEIGHT]} style={styles.page}>
         <View style={[styles.band, { backgroundColor: brandColor }]} />
         <View style={styles.topRow}>
-          <View>
+          <View style={styles.schoolNameColumn}>
             <Text style={styles.schoolName}>{data.school.name}</Text>
             <Text style={styles.cardLabel}>Student Identity Card</Text>
           </View>
-          <Text style={styles.cardLabel}>{data.session.name}</Text>
+          <Text style={styles.sessionLabel}>{data.session.name}</Text>
         </View>
 
         <View style={styles.body}>

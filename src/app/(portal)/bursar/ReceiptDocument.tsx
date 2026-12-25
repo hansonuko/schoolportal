@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { Letterhead } from "@/components/documents/Letterhead";
 import { SignatureRow } from "@/components/documents/SignatureLine";
+import { InfoGrid } from "@/components/documents/InfoGrid";
 import { sharedStyles } from "@/components/documents/pdf-styles";
 import { formatNaira, nairaAmountInWords } from "@/lib/documents/number-to-words";
 
@@ -50,45 +51,32 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
         <Letterhead title="Official Payment Receipt" />
 
         <View style={[sharedStyles.infoRow, { alignItems: "flex-start" }]}>
-          <View style={{ flex: 1 }}>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Student</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.fullName}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Admission No.</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.admissionNumber ?? "—"}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Class</Text>
-                <Text style={sharedStyles.infoValue}>{data.feeStructure.className}</Text>
-              </View>
-            </View>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Fee</Text>
-                <Text style={sharedStyles.infoValue}>{data.feeStructure.name}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Session / Term</Text>
-                <Text style={sharedStyles.infoValue}>
-                  {data.feeStructure.sessionName} — {data.feeStructure.termName}
-                </Text>
-              </View>
-            </View>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Receipt No.</Text>
-                <Text style={sharedStyles.infoValue}>{data.reference}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Date Paid</Text>
-                <Text style={sharedStyles.infoValue}>
-                  {data.paidAt ? new Date(data.paidAt).toLocaleDateString() : "-"}
-                </Text>
-              </View>
-            </View>
+          <View style={sharedStyles.infoTextColumn}>
+            <InfoGrid
+              fields={[
+                { label: "Student", value: data.student.fullName },
+                { label: "Admission No.", value: data.student.admissionNumber ?? "—" },
+                { label: "Class", value: data.feeStructure.className },
+              ]}
+            />
+            <InfoGrid
+              fields={[
+                { label: "Fee", value: data.feeStructure.name },
+                {
+                  label: "Session / Term",
+                  value: `${data.feeStructure.sessionName} — ${data.feeStructure.termName}`,
+                },
+              ]}
+            />
+            <InfoGrid
+              fields={[
+                { label: "Receipt No.", value: data.reference },
+                {
+                  label: "Date Paid",
+                  value: data.paidAt ? new Date(data.paidAt).toLocaleDateString() : "-",
+                },
+              ]}
+            />
           </View>
           {data.student.passportUrl ? (
             // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer's Image has no alt prop, this isn't HTML
@@ -105,30 +93,24 @@ export function ReceiptDocument({ data }: { data: ReceiptData }) {
           <View style={sharedStyles.table}>
             <View style={sharedStyles.tr}>
               <Text style={sharedStyles.td}>Adjusted total (scholarship/discount applied)</Text>
-              <Text style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right" }]}>
-                {formatNaira(data.totalOwed)}
-              </Text>
+              <Text style={sharedStyles.amountCell}>{formatNaira(data.totalOwed)}</Text>
             </View>
           </View>
         ) : (
           <View style={sharedStyles.table}>
             <View style={sharedStyles.tr}>
               <Text style={sharedStyles.th}>Item</Text>
-              <Text style={[sharedStyles.th, { flex: 0, width: 90, textAlign: "right" }]}>Amount</Text>
+              <Text style={sharedStyles.amountHeaderCell}>Amount</Text>
             </View>
             {data.items.map((item) => (
               <View style={sharedStyles.tr} key={item.name}>
                 <Text style={sharedStyles.td}>{item.name}</Text>
-                <Text style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right" }]}>
-                  {formatNaira(item.amount)}
-                </Text>
+                <Text style={sharedStyles.amountCell}>{formatNaira(item.amount)}</Text>
               </View>
             ))}
             <View style={sharedStyles.tr}>
               <Text style={[sharedStyles.td, { fontWeight: "bold" }]}>Total Payable</Text>
-              <Text
-                style={[sharedStyles.td, { flex: 0, width: 90, textAlign: "right", fontWeight: "bold" }]}
-              >
+              <Text style={[sharedStyles.amountCell, { fontWeight: "bold" }]}>
                 {formatNaira(data.totalOwed)}
               </Text>
             </View>

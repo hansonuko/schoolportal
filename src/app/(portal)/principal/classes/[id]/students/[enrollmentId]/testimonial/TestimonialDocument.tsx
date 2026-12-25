@@ -1,6 +1,7 @@
 import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
 import { Letterhead } from "@/components/documents/Letterhead";
 import { SignatureRow } from "@/components/documents/SignatureLine";
+import { InfoGrid } from "@/components/documents/InfoGrid";
 import { sharedStyles } from "@/components/documents/pdf-styles";
 
 export interface TestimonialData {
@@ -31,21 +32,14 @@ export function TestimonialDocument({ data }: { data: TestimonialData }) {
         <Letterhead title="Testimonial / Statement of Result" />
 
         <View style={[sharedStyles.infoRow, { alignItems: "flex-start" }]}>
-          <View style={{ flex: 1 }}>
-            <View style={sharedStyles.infoRow}>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Student</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.fullName}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Admission No.</Text>
-                <Text style={sharedStyles.infoValue}>{data.student.admissionNumber ?? "—"}</Text>
-              </View>
-              <View>
-                <Text style={sharedStyles.infoLabel}>Date Issued</Text>
-                <Text style={sharedStyles.infoValue}>{issuedDate}</Text>
-              </View>
-            </View>
+          <View style={sharedStyles.infoTextColumn}>
+            <InfoGrid
+              fields={[
+                { label: "Student", value: data.student.fullName },
+                { label: "Admission No.", value: data.student.admissionNumber ?? "—" },
+                { label: "Date Issued", value: issuedDate },
+              ]}
+            />
           </View>
           {data.student.passportUrl ? (
             // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer's Image has no alt prop, this isn't HTML
